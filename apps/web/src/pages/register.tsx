@@ -27,6 +27,7 @@ export default function Register() {
     email: '',
     password: '',
   });
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -35,6 +36,10 @@ export default function Register() {
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!acceptedTerms) {
+      setError('Vous devez accepter la politique de confidentialité pour continuer.');
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -144,6 +149,20 @@ export default function Register() {
                 value={form.password}
                 onChange={update('password')}
               />
+            </div>
+
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.75rem', marginTop: '0.5rem' }}>
+              <input
+                id="terms"
+                type="checkbox"
+                required
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                style={{ marginTop: '0.25rem', cursor: 'pointer', width: '1.25rem', height: '1.25rem', accentColor: 'var(--color-primary)' }}
+              />
+              <label htmlFor="terms" style={{ fontSize: '0.85rem', color: 'var(--color-text-muted)', lineHeight: 1.5, cursor: 'pointer' }}>
+                J'accepte la <Link href="/legal" target="_blank" style={{ color: 'var(--color-primary)', textDecoration: 'underline' }}>politique de confidentialité</Link> et les conditions d'utilisation, et j'autorise le traitement de mes données conformément au RGPD.
+              </label>
             </div>
           </div>
 

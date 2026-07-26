@@ -42,7 +42,7 @@ export class PaymentsService {
             quantity: 1,
           },
         ],
-        mode: 'payment', // using one-time payment for simplicity, can be 'subscription' later
+        mode: 'subscription', // Mode abonnement mensuel récurrent
         success_url: `${frontendUrl}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${frontendUrl}/cancel`,
         metadata: {
@@ -80,42 +80,81 @@ export class PaymentsService {
       const customerId = session.customer as string;
 
       if (userId && plan) {
-        // Find existing membership or create new one
-        const existing = await this.prisma.membership.findFirst({
-          where: { userId },
-        });
-
-        const startDate = new Date();
-        const endDate = new Date();
-        endDate.setMonth(endDate.getMonth() + 1); // 1 month duration
-
-        // In a real SAAS, you would save customerId in the User table here.
+        // Enregistrer le client Stripe dans la base de données
         if (customerId) {
           await this.prisma.user.update({
             where: { id: userId },
             data: { stripeCustomerId: customerId },
           });
         }
+        
+        // La création de la Membership sera gérée par 'customer.subscription.created'
+        // ou on peut l'initialiser ici en attendant le webhook de souscription.
+        const existing = await this.prisma.membership.findFirst({
+          where: { userId },
+        });
+
+        const startDate = new Date();
+        const endDate = new Date();
+        endDate.setMonth(endDate.getMonth() + 1);
 
         if (existing) {
           await this.prisma.membership.update({
             where: { id: existing.id },
-            data: {
-              plan,
-              isActive: true,
-              startDate,
-              endDate,
-            },
+            data: { plan, isActive: true, startDate, endDate },
           });
         } else {
           await this.prisma.membership.create({
-            data: {
-              userId,
-              plan,
-              isActive: true,
-              startDate,
-              endDate,
-            },
+            data: { userId, plan, isActive: true, startDate, endDate },
+          });
+        }
+      }
+    }
+
+    // Gestion de l'annulation, mise en pause ou échec de paiement de l'abonnement
+    if (event.type === 'customer.subscription.deleted' || event.type === 'customer.subscription.paused') {
+      const subscription = event.data.object as Stripe.Subscription;
+      const customerId = subscription.customer as string;
+
+      const user = await this.prisma.user.findFirst({
+        where: { stripeCustomerId: customerId }
+      });
+
+      if (user) {
+        // Désactiver l'abonnement en base de données
+        const membership = await this.prisma.membership.findFirst({
+          where: { userId: user.id }
+        });
+
+        if (membership) {
+          await this.prisma.membership.update({
+            where: { id: membership.id },
+            data: { isActive: false },
+          });
+        }
+      }
+    }
+
+    // Gestion du renouvellement réussi de l'abonnement
+    if (event.type === 'customer.subscription.updated') {
+      const subscription = event.data.object as Stripe.Subscription;
+      const customerId = subscription.customer as string;
+      const status = subscription.status;
+
+      const user = await this.prisma.user.findFirst({
+        where: { stripeCustomerId: customerId }
+      });
+
+      if (user && status === 'active') {
+        const membership = await this.prisma.membership.findFirst({
+          where: { userId: user.id }
+        });
+
+        if (membership) {
+          const endDate = new Date(subscription.current_period_end * 1000);
+          await this.prisma.membership.update({
+            where: { id: membership.id },
+            data: { isActive: true, endDate },
           });
         }
       }

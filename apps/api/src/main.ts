@@ -4,6 +4,7 @@ import { AppModule } from './app.module';
 import { ConfigService } from '@nestjs/config';
 import { ValidationPipe, Logger } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
+import helmet from 'helmet';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const cookieParser = require('cookie-parser');
 
@@ -12,6 +13,9 @@ async function bootstrap() {
   const config = app.get(ConfigService);
   const port = config.get<number>('PORT') || 3001;
   const logger = new Logger('Bootstrap');
+
+  // Sécurisation des headers HTTP avec Helmet
+  app.use(helmet());
 
   // Cookie parser pour support des cookies HttpOnly
   app.use(cookieParser());

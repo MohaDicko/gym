@@ -3,6 +3,7 @@ import '../styles/theme.css';
 import { createContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/router';
 import { api } from '../utils/api';
+import CookieBanner from '../components/CookieBanner';
 
 // Types
 export interface User {
@@ -67,7 +68,7 @@ function MyApp({ Component, pageProps }: any) {
   // Guard client-side
   useEffect(() => {
     if (!loading) {
-      const publicRoutes = ['/', '/login', '/register'];
+      const publicRoutes = ['/', '/login', '/register', '/legal'];
       const isPublic = publicRoutes.includes(router.pathname);
       if (!user && !isPublic) {
         router.replace('/login');
@@ -78,6 +79,7 @@ function MyApp({ Component, pageProps }: any) {
   return (
     <AuthContext.Provider value={{ user, loading, setUser, logout }}>
       <Component {...pageProps} />
+      <CookieBanner />
     </AuthContext.Provider>
   );
 }
