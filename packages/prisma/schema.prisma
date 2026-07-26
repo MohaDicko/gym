@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")   // URL poolée via Supabase (PgBouncer) — pour les requêtes
+  directUrl = env("DIRECT_URL")     // URL directe — uniquement pour les migrations Prisma
+}
+
+// Multi‑tenant support – each gym organization gets its own Tenant record
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  users     User[]
+  gyms      Gym[]
+  classes   Class[]
+}
+
+model User {
+  id               String       @id @default(uuid())
+  email            String       @unique
+  password         String
+  firstName        String?
+  lastName         String?
+  role             String       @default("MEMBER") // ADMIN, MANAGER, MEMBER
+  tenantId         String
+  tenant           Tenant       @relation(fields: [tenantId], references: [id])
+  stripeCustomerId String?      // ID client Stripe pour le Customer Portal
+  createdAt        DateTime     @default(now())
+  memberships      Membership[]
+  bookings         Booking[]
+}
+
+
+
+model Gym {
+  id        String   @id @default(uuid())
+  name      String
+  address   String?
+  phone     String?
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Membership {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  plan      String   @default("BASIC") // BASIC, PREMIUM, VIP
+  startDate DateTime
+  endDate   DateTime
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+}
+
+model Class {
+  id          String    @id @default(uuid())
+  name        String
+  description String?
+  schedule    DateTime
+  capacity    Int
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id])
+  bookings    Booking[]
+  createdAt   DateTime  @default(now())
+}
+
+model Booking {
+  id        String   @id @default(uuid())
+  classId   String
+  class     Class    @relation(fields: [classId], references: [id])
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  status    String   @default("CONFIRMED") // CONFIRMED, CANCELLED
+  createdAt DateTime @default(now())
+}

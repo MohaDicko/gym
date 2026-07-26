@@ -1,0 +1,46 @@
+# ── Dépendances ─────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Environnement (NE JAMAIS committer !) ────────────────
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+.env.production
+
+# ── Build outputs ────────────────────────────────────────
+dist/
+build/
+.next/
+out/
+
+# ── Prisma — base de données locale ──────────────────────
+packages/prisma/dev.db
+packages/prisma/dev.db-journal
+packages/prisma/*.db
+packages/prisma/*.db-*
+
+# ── Turborepo ────────────────────────────────────────────
+.turbo/
+
+# ── Logs ─────────────────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# ── IDE ──────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# ── Coverage ─────────────────────────────────────────────
+coverage/
+*.lcov
