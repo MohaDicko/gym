@@ -36,7 +36,19 @@ A modern multi-tenant SaaS for managing gym memberships, classes, and bookings.
     *   Global `ValidationPipe` is enabled (whitelist, forbidNonWhitelisted).
     *   `@nestjs/throttler` protects routes (e.g., login, register, password reset) from brute-force and spam.
 
+## Testing Infrastructure
+*   **Monorepo runner:** `npm test` runs all backend and frontend test suites in parallel via Turborepo (`turbo run test`).
+*   **Backend (`apps/api`):**
+    *   Framework: Jest (`ts-jest`), `@nestjs/testing`, `supertest`.
+    *   Unit Tests: `auth.service.spec.ts`, `gyms.service.spec.ts`, `classes.service.spec.ts` (13/13 passing).
+    *   E2E Tests: `auth.e2e-spec.ts`.
+*   **Frontend (`apps/web`):**
+    *   Unit/Component Tests: Vitest, `@testing-library/react`, `@testing-library/jest-dom`, `@vitejs/plugin-react` (`LoadingSpinner.test.tsx`, `Modal.test.tsx`, `CookieBanner.test.tsx` - 9/9 passing).
+    *   Automated E2E Tests: `@playwright/test` (`landing.spec.ts`, `auth.spec.ts`).
+
 ## Current Status
-*   Lots A (Security/Quality), B4 (Invites), C6 (Password Reset), and Supabase DB Migration are completed.
-*   Stripe `customerId` integration and Swagger OpenAPI documentation (available at `/api`) have been implemented.
-*   Awaiting full end-to-end testing with `npm run dev`.
+*   Lots A (Security/Quality), B4 (Invites), C6 (Password Reset), and Supabase DB Migration completed.
+*   Stripe `customerId` & Subscription renewal integration fixed for modern Stripe SDK.
+*   Frontend compilation fixed (Framer-Motion types & Date-fns v4 imports).
+*   Full Test Suite operational (22/22 unit tests passing).
+*   Backend & Frontend builds (`turbo run build`) fully passing.

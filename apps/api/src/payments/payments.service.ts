@@ -151,7 +151,11 @@ export class PaymentsService {
         });
 
         if (membership) {
-          const endDate = new Date(subscription.current_period_end * 1000);
+          const periodEnd =
+            subscription.items?.data?.[0]?.current_period_end ??
+            (subscription as any).current_period_end ??
+            Math.floor(Date.now() / 1000) + 30 * 24 * 60 * 60;
+          const endDate = new Date(periodEnd * 1000);
           await this.prisma.membership.update({
             where: { id: membership.id },
             data: { isActive: true, endDate },

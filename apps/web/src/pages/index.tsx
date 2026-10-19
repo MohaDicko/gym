@@ -1,6 +1,6 @@
 import Head from 'next/head';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { motion, Variants } from 'framer-motion';
 import { Dumbbell, Users, CalendarDays, CalendarCheck, ShieldCheck, BarChart3, Check, ArrowRight } from 'lucide-react';
 
 const FEATURES = [
@@ -12,12 +12,12 @@ const FEATURES = [
   { icon: ShieldCheck, title: 'Sécurité & RGPD', desc: 'Données hébergées en Europe, cryptées et 100% conformes au RGPD.' },
 ];
 
-const fadeIn = {
+const fadeIn: Variants = {
   hidden: { opacity: 0, y: 15 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.5, ease: "easeOut" } }
 };
 
-const stagger = {
+const stagger: Variants = {
   visible: { transition: { staggerChildren: 0.1 } }
 };
 
