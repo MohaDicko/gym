@@ -2,6 +2,19 @@
 import { useContext, useEffect, useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { 
+  Building2, 
+  Users, 
+  Layers, 
+  Ticket, 
+  ArrowUpRight, 
+  Calendar, 
+  TrendingUp, 
+  QrCode, 
+  CreditCard,
+  ShieldCheck,
+  CheckCircle2
+} from 'lucide-react';
 import { AuthContext } from '../_app';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -18,17 +31,17 @@ interface Stats {
 }
 
 const KPI_CONFIG = [
-  { key: 'gyms' as const, label: 'Gyms', icon: '🏋️', color: 'kpi-icon-purple', href: '/dashboard/gyms' },
-  { key: 'members' as const, label: 'Membres actifs', icon: '👥', color: 'kpi-icon-green', href: '/dashboard/memberships' },
-  { key: 'classes' as const, label: 'Classes', icon: '🗓', color: 'kpi-icon-orange', href: '/dashboard/classes' },
-  { key: 'bookings' as const, label: 'Réservations', icon: '📅', color: 'kpi-icon-blue', href: '/dashboard/bookings' },
+  { key: 'gyms' as const, label: 'Salles & Espaces', icon: Building2, color: '#818cf8', bg: 'rgba(99, 102, 241, 0.15)', href: '/dashboard/gyms' },
+  { key: 'members' as const, label: 'Adhérents inscrits', icon: Users, color: '#34d399', bg: 'rgba(16, 185, 129, 0.15)', href: '/dashboard/memberships' },
+  { key: 'classes' as const, label: 'Cours collectifs', icon: Layers, color: '#fbbf24', bg: 'rgba(245, 158, 11, 0.15)', href: '/dashboard/classes' },
+  { key: 'bookings' as const, label: 'Réservations reçues', icon: Ticket, color: '#38bdf8', bg: 'rgba(56, 189, 248, 0.15)', href: '/dashboard/bookings' },
 ];
 
 const QUICK_ACTIONS = [
-  { href: '/dashboard/gyms', label: 'Gérer les gyms', desc: 'Ajouter, modifier ou supprimer vos espaces', icon: '🏋️', color: 'var(--color-primary)' },
-  { href: '/dashboard/classes', label: 'Gérer les classes', desc: 'Planifier et organiser vos cours', icon: '🗓', color: 'var(--color-accent)' },
-  { href: '/dashboard/memberships', label: 'Gérer les membres', desc: 'Abonnements et profils membres', icon: '👥', color: 'hsl(38, 92%, 55%)' },
-  { href: '/dashboard/bookings', label: 'Gérer les réservations', desc: 'Suivi des réservations en temps réel', icon: '📅', color: 'hsl(220, 84%, 67%)' },
+  { href: '/dashboard/gyms', label: 'Gérer les salles', desc: 'Ajouter ou configurer vos espaces et adresses', icon: Building2, color: '#6366f1' },
+  { href: '/dashboard/classes', label: 'Programmer les cours', desc: 'Planning hebdomadaire et limites de capacité', icon: Layers, color: '#10b981' },
+  { href: '/dashboard/memberships', label: 'Adhérents & Caisses', desc: 'Encaissements en FCFA, Orange Money et Wave', icon: Users, color: '#f59e0b' },
+  { href: '/dashboard/bookings', label: 'Suivi des réservations', desc: 'Présences et pointages en temps réel', icon: Ticket, color: '#38bdf8' },
 ];
 
 export default function Dashboard() {
@@ -64,9 +77,7 @@ export default function Dashboard() {
           bookings: booksList.length,
         });
 
-        // ── CALCUL DES DONNÉES DYNAMIQUES POUR LES GRAPHIQUES ──
-        
-        // 1. Répartition des abonnements (Pie Chart)
+        // 1. Répartition des forfaits
         const plans = { BASIC: 0, PREMIUM: 0, VIP: 0 };
         memsList.forEach(m => {
           if (m.plan === 'BASIC') plans.BASIC++;
@@ -74,12 +85,12 @@ export default function Dashboard() {
           else if (m.plan === 'VIP') plans.VIP++;
         });
         const pieChart = [
-          { name: 'BASIC', value: plans.BASIC },
-          { name: 'PREMIUM', value: plans.PREMIUM },
-          { name: 'VIP', value: plans.VIP },
-        ].filter(p => p.value > 0); // Ne pas afficher si 0
+          { name: 'Starter Club (19 000 F)', value: plans.BASIC },
+          { name: 'Pro Bamako (39 000 F)', value: plans.PREMIUM },
+          { name: 'VIP Club (69 000 F)', value: plans.VIP },
+        ].filter(p => p.value > 0);
 
-        // 2. Évolution des réservations sur 7 jours (Area Chart)
+        // 2. Évolution des réservations sur 7 jours
         const days = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
         const today = new Date();
         const bookingsChart = [];
@@ -94,7 +105,10 @@ export default function Dashboard() {
           bookingsChart.push({ name: dayName, val: count });
         }
 
-        setChartData({ bookingsChart, pieChart: pieChart.length ? pieChart : [{ name: 'Aucun abonné', value: 1 }] });
+        setChartData({ 
+          bookingsChart, 
+          pieChart: pieChart.length ? pieChart : [{ name: 'Activité en attente', value: 1 }] 
+        });
 
       } catch (_) {}
       finally { setStatsLoading(false); }
@@ -106,49 +120,60 @@ export default function Dashboard() {
   if (!user) return null;
 
   const greeting = new Date().getHours() < 12 ? 'Bonjour' : new Date().getHours() < 18 ? 'Bon après-midi' : 'Bonsoir';
-  const firstName = user.firstName || user.email.split('@')[0];
+  const firstName = user.firstName || (user.email ? user.email.split('@')[0] : 'Responsable');
 
   return (
     <>
       <Head>
-        <title>Tableau de bord — Gyme SAAS</title>
+        <title>Tableau de bord — Gyme SAAS Mali</title>
       </Head>
       <div className="page-wrapper">
         <Header />
-        <main className="main-content" style={{ padding: '2rem 1.5rem' }}>
-          {/* Welcome banner */}
+        
+        <main className="main-content" style={{ padding: '2.5rem 1.5rem' }}>
+          
+          {/* Welcome Banner */}
           <div style={{
-            background: 'linear-gradient(135deg, rgba(138, 97, 255, 0.12) 0%, rgba(52, 211, 153, 0.06) 100%)',
-            border: '1px solid rgba(138, 97, 255, 0.2)',
-            borderRadius: 'var(--radius-lg)',
-            padding: '2rem',
-            marginBottom: '2rem',
+            background: 'linear-gradient(135deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.9) 100%)',
+            border: '1px solid rgba(255, 255, 255, 0.08)',
+            borderRadius: '20px',
+            padding: '2rem 2.25rem',
+            marginBottom: '2.5rem',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '1rem',
+            gap: '1.25rem',
+            boxShadow: '0 20px 40px rgba(0, 0, 0, 0.4)',
           }}>
             <div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem' }}>
+                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
+                <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Console active • Bamako Mali
+                </span>
+              </div>
               <h1 style={{
-                fontFamily: 'Outfit, sans-serif',
-                fontSize: '1.75rem',
+                fontFamily: "'Plus Jakarta Sans', sans-serif",
+                fontSize: '1.85rem',
                 fontWeight: 800,
-                color: 'var(--color-text)',
+                color: '#f8fafc',
+                letterSpacing: '-0.02em',
                 marginBottom: '0.35rem',
               }}>
-                {greeting}, {firstName} ! 👋
+                {greeting}, {firstName}
               </h1>
-              <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem' }}>
-                Voici l'aperçu de votre activité aujourd'hui.
+              <p style={{ color: '#94a3b8', fontSize: '0.925rem' }}>
+                Synthèse opérationnelle de vos installations sportives et de vos cotisations.
               </p>
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span className="badge badge-success" style={{ fontSize: '0.8rem', padding: '0.3rem 0.75rem' }}>
-                ● En ligne
+
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+              <span className="badge badge-success">
+                Système opérationnel
               </span>
-              <span className="badge badge-info" style={{ fontSize: '0.8rem', padding: '0.3rem 0.75rem' }}>
-                {user.role}
+              <span className="badge badge-info">
+                {user.role === 'ADMIN' ? 'Administrateur' : user.role === 'MANAGER' ? 'Manager' : 'Adhérent'}
               </span>
             </div>
           </div>
@@ -156,184 +181,387 @@ export default function Dashboard() {
           {/* Role-Based Content */}
           {isAdminOrManager ? (
             <>
-              {/* KPI Cards */}
-              <div style={{ marginBottom: '0.75rem' }}>
-                <p className="section-title" style={{ marginBottom: '1rem' }}>Statistiques Administrateur</p>
-              </div>
-              <div className="grid-4" style={{ marginBottom: '2.5rem' }}>
-                {KPI_CONFIG.map(kpi => (
-                  <Link key={kpi.key} href={kpi.href} style={{ textDecoration: 'none' }}>
-                    <div className="kpi-card">
-                      <div className={`kpi-icon ${kpi.color}`}>{kpi.icon}</div>
-                      <div>
-                        <div className="kpi-value">
-                          {statsLoading ? (
-                            <span style={{ fontSize: '1.2rem', animation: 'pulse 1.5s infinite', display: 'inline-block' }}>—</span>
-                          ) : stats[kpi.key]}
-                        </div>
-                        <div className="kpi-label">{kpi.label}</div>
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+              {/* KPI Section */}
+              <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <TrendingUp size={16} color="#818cf8" />
+                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Indicateurs Clés
+                </span>
               </div>
 
-              {/* Analytics Charts */}
-              <div style={{ marginBottom: '0.75rem' }}>
-                <p className="section-title" style={{ marginBottom: '1rem' }}>Analyse de croissance</p>
+              <div className="grid-4" style={{ marginBottom: '2.5rem' }}>
+                {KPI_CONFIG.map(kpi => {
+                  const Icon = kpi.icon;
+                  return (
+                    <Link key={kpi.key} href={kpi.href} style={{ textDecoration: 'none' }}>
+                      <div 
+                        className="data-card" 
+                        style={{
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '1.1rem',
+                          background: 'rgba(15, 23, 42, 0.65)',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          borderRadius: '16px',
+                          padding: '1.4rem',
+                          boxShadow: '0 8px 24px rgba(0, 0, 0, 0.25)',
+                          transition: 'all 0.2s ease',
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <div style={{
+                          width: '46px',
+                          height: '46px',
+                          borderRadius: '12px',
+                          background: kpi.bg,
+                          display: 'flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                          color: kpi.color,
+                          flexShrink: 0,
+                        }}>
+                          <Icon size={22} />
+                        </div>
+                        <div>
+                          <div style={{
+                            fontFamily: "'Plus Jakarta Sans', sans-serif",
+                            fontSize: '1.85rem',
+                            fontWeight: 800,
+                            color: '#f8fafc',
+                            lineHeight: 1.1,
+                          }}>
+                            {statsLoading ? (
+                              <span style={{ fontSize: '1.2rem', animation: 'pulse 1.5s infinite', display: 'inline-block' }}>—</span>
+                            ) : stats[kpi.key]}
+                          </div>
+                          <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.25rem', fontWeight: 500 }}>
+                            {kpi.label}
+                          </div>
+                        </div>
+                      </div>
+                    </Link>
+                  );
+                })}
               </div>
+
+              {/* Analytics Section */}
               <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '2.5rem' }}>
+                
                 {/* Evolution Chart */}
-                <div className="data-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1.5rem' }}>Réservations (7 derniers jours)</h3>
-                  <div style={{ flex: 1, minHeight: '250px' }}>
+                <div 
+                  className="data-card" 
+                  style={{ 
+                    padding: '1.6rem', 
+                    display: 'flex', 
+                    flexDirection: 'column',
+                    background: 'rgba(15, 23, 42, 0.65)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '18px',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+                    <div>
+                      <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.01em' }}>
+                        Fréquentation & Réservations
+                      </h3>
+                      <p style={{ fontSize: '0.785rem', color: '#94a3b8', marginTop: '0.15rem' }}>
+                        Volume journalier sur les 7 derniers jours
+                      </p>
+                    </div>
+                    <span className="badge badge-info" style={{ fontSize: '0.75rem' }}>Temps réel</span>
+                  </div>
+
+                  <div style={{ flex: 1, minHeight: '260px' }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <AreaChart data={chartData.bookingsChart}>
                         <defs>
                           <linearGradient id="colorVal" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="hsl(250, 84%, 67%)" stopOpacity={0.4}/>
-                            <stop offset="95%" stopColor="hsl(250, 84%, 67%)" stopOpacity={0}/>
+                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.4}/>
+                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0}/>
                           </linearGradient>
                         </defs>
-                        <CartesianGrid strokeDasharray="3 3" stroke="var(--color-border)" vertical={false} />
-                        <XAxis dataKey="name" stroke="var(--color-text-muted)" fontSize={12} tickLine={false} axisLine={false} />
-                        <YAxis stroke="var(--color-text-muted)" fontSize={12} tickLine={false} axisLine={false} />
+                        <CartesianGrid strokeDasharray="3 3" stroke="rgba(255, 255, 255, 0.06)" vertical={false} />
+                        <XAxis dataKey="name" stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
+                        <YAxis stroke="#64748b" fontSize={12} tickLine={false} axisLine={false} />
                         <Tooltip 
-                          contentStyle={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderRadius: '8px' }}
-                          itemStyle={{ color: 'var(--color-text)' }}
+                          contentStyle={{ 
+                            backgroundColor: '#0f172a', 
+                            border: '1px solid rgba(255, 255, 255, 0.12)', 
+                            borderRadius: '10px',
+                            color: '#f8fafc',
+                            fontSize: '0.825rem',
+                          }}
                         />
-                        <Area type="monotone" dataKey="val" stroke="hsl(250, 84%, 67%)" strokeWidth={3} fillOpacity={1} fill="url(#colorVal)" />
+                        <Area type="monotone" dataKey="val" stroke="#818cf8" strokeWidth={3} fillOpacity={1} fill="url(#colorVal)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
                 {/* Distribution Chart */}
-                <div className="data-card" style={{ padding: '1.5rem', display: 'flex', flexDirection: 'column' }}>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '1.5rem' }}>Répartition des Abonnements</h3>
-                  <div style={{ flex: 1, minHeight: '250px' }}>
+                <div 
+                  className="data-card" 
+                  style={{ 
+                    padding: '1.6rem', 
+                    display: 'flex', 
+                    flexDirection: 'column',
+                    background: 'rgba(15, 23, 42, 0.65)',
+                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderRadius: '18px',
+                  }}
+                >
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: '#f8fafc', letterSpacing: '-0.01em', marginBottom: '0.2rem' }}>
+                    Répartition des Forfaits
+                  </h3>
+                  <p style={{ fontSize: '0.785rem', color: '#94a3b8', marginBottom: '1.25rem' }}>
+                    Adhérents par formule de cotisation
+                  </p>
+
+                  <div style={{ flex: 1, minHeight: '220px' }}>
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
                           data={chartData.pieChart}
                           cx="50%"
                           cy="50%"
-                          innerRadius={60}
-                          outerRadius={80}
-                          paddingAngle={5}
+                          innerRadius={55}
+                          outerRadius={75}
+                          paddingAngle={6}
                           dataKey="value"
                         >
-                          <Cell fill="hsl(250, 84%, 80%)" />
-                          <Cell fill="hsl(38, 92%, 55%)" />
-                          <Cell fill="hsl(142, 70%, 50%)" />
+                          <Cell fill="#818cf8" />
+                          <Cell fill="#f59e0b" />
+                          <Cell fill="#10b981" />
                         </Pie>
                         <Tooltip 
-                          contentStyle={{ backgroundColor: 'var(--color-surface-2)', border: '1px solid var(--color-border)', borderRadius: '8px' }}
+                          contentStyle={{ 
+                            backgroundColor: '#0f172a', 
+                            border: '1px solid rgba(255, 255, 255, 0.12)', 
+                            borderRadius: '10px',
+                            color: '#f8fafc',
+                            fontSize: '0.825rem',
+                          }}
                         />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem', marginTop: '1rem', fontSize: '0.8rem' }}>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><div style={{ width: 8, height: 8, borderRadius: '50%', background: 'hsl(250, 84%, 80%)' }}></div> BASIC</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><div style={{ width: 8, height: 8, borderRadius: '50%', background: 'hsl(38, 92%, 55%)' }}></div> PREMIUM</span>
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}><div style={{ width: 8, height: 8, borderRadius: '50%', background: 'hsl(142, 70%, 50%)' }}></div> VIP</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', marginTop: '0.75rem', fontSize: '0.785rem', color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#818cf8' }} />
+                      <span>Starter Club (19 000 FCFA)</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#f59e0b' }} />
+                      <span>Pro Bamako (39 000 FCFA)</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                      <div style={{ width: 8, height: 8, borderRadius: '50%', background: '#10b981' }} />
+                      <span>VIP Club (69 000 FCFA)</span>
+                    </div>
                   </div>
                 </div>
+
               </div>
 
-              {/* Quick Actions */}
-              <p className="section-title" style={{ marginBottom: '1rem' }}>Accès rapide</p>
-              <div className="grid-3" style={{ marginBottom: '2rem' }}>
-                {QUICK_ACTIONS.map(action => (
-                  <Link key={action.href} href={action.href} style={{ textDecoration: 'none' }}>
-                    <div className="data-card" style={{ cursor: 'pointer' }}>
-                      <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                        <div style={{
-                          width: '2.75rem',
-                          height: '2.75rem',
-                          borderRadius: 'var(--radius)',
-                          background: `${action.color}20`,
+              {/* Quick Actions Grid */}
+              <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Accès Rapides & Raccourcis
+                </span>
+              </div>
+
+              <div className="grid-4" style={{ marginBottom: '2.5rem' }}>
+                {QUICK_ACTIONS.map(action => {
+                  const Icon = action.icon;
+                  return (
+                    <Link key={action.href} href={action.href} style={{ textDecoration: 'none' }}>
+                      <div 
+                        className="data-card" 
+                        style={{ 
+                          cursor: 'pointer',
+                          background: 'rgba(15, 23, 42, 0.65)',
+                          border: '1px solid rgba(255, 255, 255, 0.08)',
+                          borderRadius: '16px',
+                          padding: '1.4rem',
                           display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '1.25rem',
-                          flexShrink: 0,
-                        }}>
-                          {action.icon}
-                        </div>
+                          flexDirection: 'column',
+                          justifyContent: 'space-between',
+                          minHeight: '140px',
+                        }}
+                      >
                         <div>
-                          <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '0.25rem' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.85rem' }}>
+                            <div style={{
+                              width: '38px',
+                              height: '38px',
+                              borderRadius: '10px',
+                              background: `${action.color}20`,
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                              color: action.color,
+                            }}>
+                              <Icon size={18} />
+                            </div>
+                            <ArrowUpRight size={16} color="#64748b" />
+                          </div>
+                          <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '0.95rem', marginBottom: '0.35rem' }}>
                             {action.label}
                           </div>
-                          <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}>
+                          <div style={{ fontSize: '0.785rem', color: '#94a3b8', lineHeight: 1.45 }}>
                             {action.desc}
                           </div>
                         </div>
                       </div>
-                      <div style={{ marginTop: '1rem', color: action.color, fontSize: '0.8rem', fontWeight: 600 }}>
-                        Accéder →
-                      </div>
-                    </div>
-                  </Link>
-                ))}
+                    </Link>
+                  );
+                })}
               </div>
             </>
           ) : (
             <>
               {/* Member Dashboard */}
-              <div style={{ marginBottom: '0.75rem' }}>
-                <p className="section-title" style={{ marginBottom: '1rem' }}>Mon Espace</p>
+              <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <QrCode size={16} color="#34d399" />
+                <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#cbd5e1', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
+                  Espace Personnel Adhérent
+                </span>
               </div>
-              <div className="grid-3" style={{ marginBottom: '2rem' }}>
+
+              <div className="grid-3" style={{ marginBottom: '2.5rem' }}>
                 
-                {/* QR Code Card */}
-                <div className="data-card" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '2rem', background: 'var(--color-surface-2)', border: '2px dashed var(--color-border)' }}>
-                  <h3 style={{ fontSize: '1rem', fontWeight: 600, marginBottom: '0.5rem' }}>Votre pass d'accès</h3>
-                  <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginBottom: '1.5rem', textAlign: 'center' }}>Présentez ce QR Code à l'accueil du gym.</p>
-                  <div style={{ padding: '1rem', background: '#fff', borderRadius: '12px' }}>
+                {/* QR Code Pass */}
+                <div 
+                  className="data-card" 
+                  style={{ 
+                    display: 'flex', 
+                    flexDirection: 'column', 
+                    alignItems: 'center', 
+                    justifyContent: 'center', 
+                    padding: '2rem', 
+                    background: 'rgba(15, 23, 42, 0.8)', 
+                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    borderRadius: '18px',
+                    boxShadow: '0 10px 30px rgba(99, 102, 241, 0.1)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginBottom: '0.35rem' }}>
+                    <ShieldCheck size={16} color="#34d399" />
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: '#f8fafc' }}>Pass d'Accès Salle</span>
+                  </div>
+                  <p style={{ fontSize: '0.785rem', color: '#94a3b8', marginBottom: '1.25rem', textAlign: 'center' }}>
+                    Présentez ce QR code à l'accueil pour badger votre entrée.
+                  </p>
+                  <div style={{ 
+                    padding: '1rem', 
+                    background: '#ffffff', 
+                    borderRadius: '16px',
+                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.4)',
+                  }}>
                     <QRCode 
                       value={`member_checkin:${user.id}`} 
-                      size={150} 
-                      fgColor="#111827" 
+                      size={140} 
+                      fgColor="#090d16" 
                       bgColor="#ffffff"
                       level="H"
                     />
                   </div>
+                  <div style={{ marginTop: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                    <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
+                    <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#34d399' }}>Abonnement vérifié</span>
+                  </div>
                 </div>
 
                 <Link href="/dashboard/calendar" style={{ textDecoration: 'none' }}>
-                  <div className="data-card" style={{ cursor: 'pointer' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                      <div style={{ width: '2.75rem', height: '2.75rem', borderRadius: 'var(--radius)', background: 'rgba(52, 211, 153, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', flexShrink: 0 }}>
-                        🗓
+                  <div 
+                    className="data-card" 
+                    style={{ 
+                      cursor: 'pointer',
+                      background: 'rgba(15, 23, 42, 0.65)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderRadius: '18px',
+                      padding: '1.75rem',
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <div style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '12px',
+                        background: 'rgba(16, 185, 129, 0.15)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#34d399',
+                        marginBottom: '1rem',
+                      }}>
+                        <Calendar size={20} />
                       </div>
-                      <div>
-                        <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '0.25rem' }}>Calendrier des cours</div>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}>Consulter le planning et réserver.</div>
+                      <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1.05rem', marginBottom: '0.35rem' }}>
+                        Planning des cours
+                      </div>
+                      <div style={{ fontSize: '0.825rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                        Consultez la programmation des séances et réservez votre place.
                       </div>
                     </div>
-                    <div style={{ marginTop: '1rem', color: 'hsl(165, 82%, 51%)', fontSize: '0.8rem', fontWeight: 600 }}>Réserver un cours →</div>
+                    <div style={{ marginTop: '1.5rem', color: '#34d399', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <span>Voir le planning</span>
+                      <ArrowUpRight size={15} />
+                    </div>
                   </div>
                 </Link>
 
                 <Link href="/dashboard/bookings" style={{ textDecoration: 'none' }}>
-                  <div className="data-card" style={{ cursor: 'pointer' }}>
-                    <div style={{ display: 'flex', alignItems: 'flex-start', gap: '1rem' }}>
-                      <div style={{ width: '2.75rem', height: '2.75rem', borderRadius: 'var(--radius)', background: 'rgba(59, 130, 246, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.25rem', flexShrink: 0 }}>
-                        📅
+                  <div 
+                    className="data-card" 
+                    style={{ 
+                      cursor: 'pointer',
+                      background: 'rgba(15, 23, 42, 0.65)',
+                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderRadius: '18px',
+                      padding: '1.75rem',
+                      height: '100%',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      justifyContent: 'space-between',
+                    }}
+                  >
+                    <div>
+                      <div style={{
+                        width: '42px',
+                        height: '42px',
+                        borderRadius: '12px',
+                        background: 'rgba(56, 189, 248, 0.15)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: '#38bdf8',
+                        marginBottom: '1rem',
+                      }}>
+                        <Ticket size={20} />
                       </div>
-                      <div>
-                        <div style={{ fontWeight: 600, color: 'var(--color-text)', marginBottom: '0.25rem' }}>Mes Réservations</div>
-                        <div style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', lineHeight: 1.5 }}>Gérez vos cours planifiés.</div>
+                      <div style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1.05rem', marginBottom: '0.35rem' }}>
+                        Mes Réservations
+                      </div>
+                      <div style={{ fontSize: '0.825rem', color: '#94a3b8', lineHeight: 1.5 }}>
+                        Gérez vos séances réservées et consultez vos confirmations.
                       </div>
                     </div>
-                    <div style={{ marginTop: '1rem', color: 'hsl(220, 84%, 67%)', fontSize: '0.8rem', fontWeight: 600 }}>Voir mes cours →</div>
+                    <div style={{ marginTop: '1.5rem', color: '#38bdf8', fontSize: '0.85rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.35rem' }}>
+                      <span>Mes réservations</span>
+                      <ArrowUpRight size={15} />
+                    </div>
                   </div>
                 </Link>
-                
+
               </div>
             </>
           )}
+
         </main>
         <Footer />
       </div>

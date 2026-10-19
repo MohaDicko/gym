@@ -2,6 +2,7 @@ import '../styles/globals.css';
 import '../styles/theme.css';
 import { createContext, useState, useEffect, ReactNode } from 'react';
 import { useRouter } from 'next/router';
+import { Toaster } from 'sonner';
 import { api } from '../utils/api';
 import CookieBanner from '../components/CookieBanner';
 
@@ -68,7 +69,7 @@ function MyApp({ Component, pageProps }: any) {
   // Guard client-side
   useEffect(() => {
     if (!loading) {
-      const publicRoutes = ['/', '/login', '/register', '/legal'];
+      const publicRoutes = ['/', '/login', '/register', '/legal', '/reset-password'];
       const isPublic = publicRoutes.includes(router.pathname);
       if (!user && !isPublic) {
         router.replace('/login');
@@ -79,9 +80,24 @@ function MyApp({ Component, pageProps }: any) {
   return (
     <AuthContext.Provider value={{ user, loading, setUser, logout }}>
       <Component {...pageProps} />
+      <Toaster 
+        theme="dark" 
+        position="top-right" 
+        toastOptions={{
+          style: {
+            background: '#111827',
+            border: '1px solid rgba(255, 255, 255, 0.12)',
+            color: '#F9FAFB',
+            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            fontSize: '0.875rem',
+            borderRadius: '12px',
+          }
+        }} 
+      />
       <CookieBanner />
     </AuthContext.Provider>
   );
 }
 
 export default MyApp;
+
