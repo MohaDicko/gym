@@ -1,0 +1,69 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# Stack de production pour VPS OVH (PostgreSQL + API .NET 9 + Frontend Next.js)
+# Utilisation : docker compose -f docker-compose.ovh.yml up -d --build
+# ═══════════════════════════════════════════════════════════════════════════
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gyme_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-gyme_db}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gyme_user} -d ${POSTGRES_DB:-gyme_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+
+  api:
+    build:
+      context: ./apps/api-dotnet
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: 3001
+      AUTO_MIGRATE: "true"
+      DATABASE_URL: ${DATABASE_URL:-postgresql://gyme_user:CHANGE_ME_STRONG_DB_PASSWORD@postgres:5432/gyme_db}
+      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_GENERATE_AT_LEAST_32_CHARS_SECRET}
+      FRONTEND_URL: ${FRONTEND_URL:-https://votre-domaine.fr}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    ports:
+      - "127.0.0.1:3001:3001"
+    networks:
+      - internal
+
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.votre-domaine.fr}
+    restart: unless-stopped
+    depends_on:
+      - api
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.votre-domaine.fr}
+    ports:
+      - "127.0.0.1:3000:3000"
+    networks:
+      - internal
+
+volumes:
+  pgdata:
+    driver: local
+
+networks:
+  internal:
+    driver: bridge

@@ -2,7 +2,13 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
-  swcMinify: true,
+  turbopack: {
+    rules: {
+      '*.css': {
+        loaders: ['@tailwindcss/turbopack'],
+      },
+    },
+  },
   images: {
     remotePatterns: [
       {
@@ -12,4 +18,5 @@ const nextConfig = {
     ],
   },
 };
+
 module.exports = nextConfig;

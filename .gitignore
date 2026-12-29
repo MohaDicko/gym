@@ -16,6 +16,11 @@ dist/
 build/
 .next/
 out/
+bin/
+obj/
+.vs/
+*.user
+*.suo
 
 # ── Prisma — base de données locale ──────────────────────
 packages/prisma/dev.db

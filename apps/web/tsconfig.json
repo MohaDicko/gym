@@ -12,10 +12,11 @@
     "incremental": true,
     "module": "esnext",
     "esModuleInterop": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "jsx": "preserve"
+    "jsx": "react-jsx",
+    "target": "ES2017"
   },
   "include": [
     "next-env.d.ts",
@@ -27,6 +28,9 @@
     "vitest.config.ts",
     "playwright.config.ts",
     "e2e",
-    "src/test"
+    "src/test",
+    "**/*.test.ts",
+    "**/*.test.tsx",
+    "**/__tests__/**"
   ]
 }

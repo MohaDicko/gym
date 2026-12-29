@@ -1,0 +1,6 @@
+@GymeSaas.Api_HostAddress = http://localhost:5048
+
+GET {{GymeSaas.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

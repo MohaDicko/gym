@@ -1,13 +1,18 @@
-/* globals.css – Global reset and base styles */
+/* globals.css – Tailwind CSS v4 + Leaflet + Global base styles */
 
 /* Import world-class modern fonts */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
 
-/* CSS reset */
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+/* CSS reset (layered so Tailwind v4 utility classes take precedence) */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 }
 
 html {
