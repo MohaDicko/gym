@@ -1,0 +1,10 @@
+# Reverse Proxy HTTPS automatique (Let's Encrypt) pour VPS OVH
+{$DOMAIN_WEB:app.votre-domaine.ml} {
+    encode zstd gzip
+    reverse_proxy web:3000
+}
+
+{$DOMAIN_API:api.votre-domaine.ml} {
+    encode zstd gzip
+    reverse_proxy api:3001
+}

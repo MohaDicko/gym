@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { 
   Building2, 
@@ -115,11 +115,11 @@ export default function GymsPage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.15)',
+                  background: '#FDF2F7',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#818cf8',
+                  color: '#E91E78',
                 }}>
                   <Building2 size={18} />
                 </div>
@@ -139,8 +139,8 @@ export default function GymsPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.45rem',
-                background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.35)',
+                background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
+                boxShadow: '0 4px 14px rgba(233, 30, 120, 0.25)',
               }}
             >
               <Plus size={16} />
@@ -151,14 +151,14 @@ export default function GymsPage() {
           {loading ? (
             <LoadingSpinner />
           ) : gyms.length === 0 ? (
-            <div className="empty-state" style={{ background: 'rgba(15, 23, 42, 0.4)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-                <Building2 size={24} color="#64748b" />
+            <div className="empty-state" style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E4E9EC' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#E4E9EC', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                <Building2 size={24} color="#7A8B90" />
               </div>
-              <p className="empty-state-text" style={{ color: '#cbd5e1', fontWeight: 600 }}>
+              <p className="empty-state-text" style={{ color: '#4B5E64', fontWeight: 600 }}>
                 Aucune salle configurée.
               </p>
-              <p style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '0.25rem' }}>
+              <p style={{ color: '#7A8B90', fontSize: '0.85rem', marginTop: '0.25rem' }}>
                 Créez votre première salle pour commencer à y planifier des cours et inscrire des membres.
               </p>
               <button className="btn" style={{ marginTop: '1.25rem' }} onClick={openCreate}>
@@ -176,8 +176,8 @@ export default function GymsPage() {
                     flexDirection: 'column', 
                     justifyContent: 'space-between',
                     gap: '1rem',
-                    background: 'rgba(15, 23, 42, 0.65)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
+                    background: '#FFFFFF',
+                    border: '1px solid #E4E9EC',
                     borderRadius: '16px',
                     padding: '1.4rem',
                     boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
@@ -185,23 +185,23 @@ export default function GymsPage() {
                 >
                   <div>
                     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.85rem' }}>
-                      <h2 style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1.1rem', letterSpacing: '-0.01em' }}>
+                      <h2 style={{ fontWeight: 700, color: '#052026', fontSize: '1.1rem', letterSpacing: '-0.01em' }}>
                         {gym.name}
                       </h2>
                       <span className="badge badge-success">Actif</span>
                     </div>
 
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem', color: '#94a3b8' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.85rem', color: '#4B5E64' }}>
                       {gym.address && (
                         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.45rem' }}>
-                          <MapPin size={14} color="#818cf8" style={{ marginTop: '0.15rem', flexShrink: 0 }} />
-                          <span style={{ color: '#cbd5e1' }}>{gym.address}</span>
+                          <MapPin size={14} color="#E91E78" style={{ marginTop: '0.15rem', flexShrink: 0 }} />
+                          <span style={{ color: '#4B5E64' }}>{gym.address}</span>
                         </div>
                       )}
                       {gym.phone && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                          <Phone size={14} color="#10b981" style={{ flexShrink: 0 }} />
-                          <span style={{ color: '#cbd5e1' }}>{gym.phone}</span>
+                          <Phone size={14} color="#16A36E" style={{ flexShrink: 0 }} />
+                          <span style={{ color: '#4B5E64' }}>{gym.phone}</span>
                         </div>
                       )}
                     </div>
@@ -212,9 +212,9 @@ export default function GymsPage() {
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     paddingTop: '0.85rem',
-                    borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                    borderTop: '1px solid #E4E9EC',
                   }}>
-                    <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                    <span style={{ fontSize: '0.75rem', color: '#7A8B90' }}>
                       Créé le {new Date(gym.createdAt).toLocaleDateString('fr-FR')}
                     </span>
                     <div style={{ display: 'flex', gap: '0.45rem' }}>
@@ -259,7 +259,7 @@ export default function GymsPage() {
             border: '1px solid rgba(239,68,68,0.3)',
             borderRadius: '10px',
             padding: '0.65rem 0.9rem',
-            color: '#fca5a5',
+            color: '#B91C1C',
             fontSize: '0.85rem',
             marginBottom: '1rem',
             display: 'flex',
@@ -327,7 +327,7 @@ export default function GymsPage() {
               onClick={handleSave} 
               disabled={saving || !form.name.trim()}
               style={{
-                background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
               }}
             >
               {saving ? 'Enregistrement...' : editGym ? 'Mettre à jour' : 'Créer la salle'}

@@ -12,14 +12,32 @@ namespace GymeSaas.Api.Controllers;
 public class AuthController : ControllerBase
 {
     private readonly AuthService _authService;
+    private readonly IWebHostEnvironment _env;
 
-    public AuthController(AuthService authService) => _authService = authService;
+    public AuthController(AuthService authService, IWebHostEnvironment env)
+    {
+        _authService = authService;
+        _env = env;
+    }
+
+    private void SetAuthCookie(string token)
+    {
+        Response.Cookies.Append("token", token, new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_env.IsDevelopment(),
+            SameSite = SameSiteMode.Lax,
+            Expires = DateTimeOffset.UtcNow.AddDays(7),
+            Path = "/",
+        });
+    }
 
     [HttpPost("login")]
     [EnableRateLimiting("auth-login")]
     public async Task<IActionResult> Login([FromBody] LoginDto dto)
     {
         var result = await _authService.LoginAsync(dto);
+        SetAuthCookie(result.AccessToken);
         return Ok(result);
     }
 
@@ -28,6 +46,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register([FromBody] RegisterDto dto)
     {
         var result = await _authService.RegisterAsync(dto);
+        SetAuthCookie(result.AccessToken);
         return StatusCode(StatusCodes.Status201Created, result);
     }
 
@@ -40,7 +59,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpGet("users")]
-    [Authorize]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> Users()
     {
         var users = await _authService.GetTenantUsersAsync(User.GetTenantId());
@@ -66,7 +85,13 @@ public class AuthController : ControllerBase
     [HttpPost("logout")]
     public IActionResult Logout()
     {
-        Response.Cookies.Delete("token");
+        Response.Cookies.Delete("token", new CookieOptions
+        {
+            HttpOnly = true,
+            Secure = !_env.IsDevelopment(),
+            SameSite = SameSiteMode.Lax,
+            Path = "/",
+        });
         return Ok(new { message = "Déconnecté avec succès" });
     }
 
@@ -87,6 +112,7 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("reset-password")]
+    [EnableRateLimiting("auth-strict")]
     public async Task<IActionResult> ResetPassword([FromBody] ResetPasswordDto dto)
     {
         await _authService.ResetPasswordAsync(dto.Token, dto.NewPassword);

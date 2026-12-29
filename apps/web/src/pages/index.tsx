@@ -1,910 +1,549 @@
 import { useState } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
-import { motion, Variants } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Dumbbell,
-  Users,
   Calendar,
-  ShieldCheck,
-  BarChart3,
   ArrowRight,
-  Zap,
-  Star,
   QrCode,
-  CreditCard,
   Building2,
   TrendingUp,
   Check,
-  Play,
   Smartphone,
   MessageSquare,
   Banknote,
   WifiOff,
+  MapPin,
+  ShieldCheck,
+  ChevronDown,
+  Clock,
 } from 'lucide-react';
-
-const fadeIn: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeOut' } },
-};
-
-const stagger: Variants = {
-  visible: { transition: { staggerChildren: 0.08 } },
-};
-
-const FEATURES = [
-  {
-    icon: Smartphone,
-    badge: 'Orange Money • Wave • Moov',
-    title: 'Paiements Mobile Money & Espèces',
-    desc: 'Acceptez instantanément les cotisations par Orange Money, Wave, Moov Africa et espèces au guichet avec reçus automatiques.',
-  },
-  {
-    icon: Building2,
-    badge: 'Bamako & Régions',
-    title: 'Gestion Multi-Clubs',
-    desc: 'Supervisez l’ensemble de vos salles (ACI 2000, Badalabougou, Hippodrome, Sikasso...) depuis un tableau de bord unique.',
-  },
-  {
-    icon: Users,
-    badge: 'CRM Adhérents',
-    title: 'Fichier Membres CRM',
-    desc: 'Gérez les fiches d’adhérents, pièces d’identité, forfaits mensuels et dates d’échéance sans risque de perte.',
-  },
-  {
-    icon: Calendar,
-    badge: 'Temps Réel',
-    title: 'Planning & Réservations',
-    desc: 'Planifiez vos séances de Fitness, Cardio, Musculation et Danse avec réservations instantanées sur smartphone.',
-  },
-  {
-    icon: QrCode,
-    badge: 'Pass Numérique',
-    title: 'Pointage QR Code & Hors-Ligne',
-    desc: 'Contrôlez les accès à l’entrée en scannant le QR code du membre. Fonctionne même en cas de coupure Internet temporaire.',
-  },
-  {
-    icon: MessageSquare,
-    badge: 'WhatsApp & SMS',
-    title: 'Relances WhatsApp & SMS',
-    desc: 'Envoyez des rappels d’échéance de cotisation directement sur WhatsApp et par SMS pour éliminer les retards de paiement.',
-  },
-];
 
 const FAQS = [
   {
-    q: 'Comment les membres paient-ils leur abonnement au Mali ?',
-    a: 'Gyme SAAS prend en charge les habitudes de paiement locales : Orange Money Mali, Wave Mali, Moov Africa, mais aussi les règlements en espèces à l’accueil avec génération instantanée de reçu WhatsApp/SMS, ainsi que les cartes Visa/Mastercard.',
+    q: 'Comment les membres paient-ils leur abonnement au Mali et dans le Sahel ?',
+    a: 'GymeFit prend en charge les paiements locaux : Orange Money Mali, Wave, Moov Africa Malitel, Sama Money et les règlements en espèces au guichet avec reçu WhatsApp/SMS instantané, ainsi que les cartes Visa/Mastercard.',
   },
   {
     q: 'Que se passe-t-il en cas de coupure de connexion Internet ?',
-    a: 'L’application intègre un mode hors-ligne pour le contrôle d’accès et le pointage QR Code. Vous pouvez continuer à vérifier les membres à l’entrée ; les données se synchronisent automatiquement dès le rétablissement de la connexion.',
+    a: 'Le contrôle d’accès et le pointage QR Code fonctionnent même sur connexion mobile instable. Les validations se synchronisent automatiquement dès le rétablissement du réseau.',
   },
   {
     q: 'Puis-je gérer plusieurs salles à Bamako ou dans les régions ?',
-    a: 'Oui ! Notre système multi-tenant permet de gérer un club unique ou un réseau de salles (ex : ACI 2000, Hamdallaye, Ségou, Sikasso) avec des accès séparés pour les gérants de chaque salle et une vue globale pour le propriétaire.',
+    a: 'Oui. L’architecture multi-tenant permet de piloter une salle unique ou un réseau de clubs (ACI 2000, Badalabougou, Hippodrome, Sikasso, Ségou, Dakar, Ouagadougou) avec des accès séparés par gérant.',
   },
   {
-    q: 'Comment relancer les adhérents en fin d’abonnement ?',
-    a: 'Fini les appels manuels fastidieux : le système envoie automatiquement des notifications par WhatsApp et SMS 3 jours avant la fin de l’abonnement avec le lien ou numéro de paiement Orange Money / Wave.',
+    q: 'Comment réduire les retards de cotisation mensuelle ?',
+    a: 'Le tableau de bord identifie automatiquement les abonnements arrivant à échéance dans 3 jours pour déclencher une relance WhatsApp/SMS avec les coordonnées Mobile Money du club.',
   },
   {
-    q: 'Proposez-vous un accompagnement pour installer le logiciel ?',
-    a: 'Oui, notre équipe locale vous accompagne pour la saisie de vos membres actuels et la formation de votre personnel à l’accueil à Bamako ou à distance.',
+    q: 'Est-ce facile à prendre en main pour le personnel d’accueil ?',
+    a: 'Oui : l’interface est volontairement épurée en français simple. Un agent d’accueil peut encaisser un abonnement en 2 clics et vérifier une entrée QR Code en 1 seconde.',
   },
 ];
+
+const PLANS = [
+  {
+    name: 'Essentiel',
+    desc: 'Pour les salles indépendantes qui quittent le cahier papier.',
+    monthly: 15000,
+    annual: 12500,
+    featured: false,
+    items: [
+      'Jusqu’à 200 adhérents actifs',
+      '1 salle de sport',
+      'Encaissements Orange Money, Wave & Espèces',
+      'Pointage QR Code à l’accueil',
+      'Support WhatsApp 6j/7',
+    ],
+  },
+  {
+    name: 'Club Pro',
+    desc: 'La référence des complexes fitness modernes à Bamako & au Sahel.',
+    monthly: 30000,
+    annual: 25000,
+    featured: true,
+    items: [
+      'Adhérents illimités',
+      'Jusqu’à 3 salles connectées',
+      'Relances d’échéances WhatsApp & SMS',
+      'Planning des cours collectifs & réservations',
+      'Rapports financiers en FCFA en temps réel',
+      'Accès multi-rôles (Admin, Manager, Coach)',
+    ],
+  },
+  {
+    name: 'Réseau Sahel',
+    desc: 'Pour les franchises et groupes multi-villes en zone UEMOA.',
+    monthly: 50000,
+    annual: 42000,
+    featured: false,
+    items: [
+      'Salles & adhérents illimités',
+      'Cartographie GPS de tout votre réseau',
+      'API dédiée & exports comptables SYSCOHADA',
+      'Hébergement haute disponibilité VPS dédié',
+      'Formation sur site incluse',
+    ],
+  },
+];
+
+function formatFcfa(value: number) {
+  return new Intl.NumberFormat('fr-FR').format(value);
+}
 
 export default function Home() {
   const [annualBilling, setAnnualBilling] = useState(false);
   const [memberCount, setMemberCount] = useState(250);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  // Calculateur ROI dynamique en Francs CFA (FCFA)
-  // 1 adhésion moyenne ~ 25 000 FCFA
-  const revenueGainedPerMonth = Math.round(memberCount * 0.12 * 25000); // Récupération impayés & relances
+  const revenueGainedPerMonth = Math.round(memberCount * 0.12 * 25000);
   const hoursSavedPerMonth = Math.round(memberCount * 0.08 + 15);
 
   return (
     <>
       <Head>
-        <title>Gyme SAAS — Le logiciel de gestion pour clubs de sport au Mali</title>
+        <title>GymeFit — La gestion de salle de sport devenue simple (Mali &amp; Sahel)</title>
         <meta
           name="description"
-          content="Le logiciel tout-en-un conçu pour les salles de sport et complexes de fitness au Mali. Paiements Orange Money, Wave, suivi des adhérents, QR Code et relances WhatsApp."
+          content="Le logiciel tout-en-un conçu pour les salles de sport au Mali et dans le Sahel. Abonnements FCFA, Orange Money, Wave, Moov Money, QR Code et relances WhatsApp."
         />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
 
-      <div style={{ minHeight: '100vh', background: '#090d16', color: '#f8fafc', overflowX: 'hidden' }} className="bg-glow-radial">
-        
-        {/* Top Localized Announcement Bar */}
-        <div style={{
-          background: 'linear-gradient(90deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.25), rgba(79, 70, 229, 0.2))',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '0.6rem 1rem',
-          textAlign: 'center',
-          fontSize: '0.825rem',
-          fontWeight: 600,
-          color: '#e2e8f0',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '0.5rem',
-          flexWrap: 'wrap'
-        }}>
-          <span style={{ fontSize: '1rem' }}>🇲🇱</span>
-          <span className="live-pill" style={{ padding: '0.15rem 0.5rem', fontSize: '0.725rem', background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', borderColor: 'rgba(245, 158, 11, 0.3)' }}>
-            ÉDITION MALI & UEMOA
-          </span>
-          <span>Intégration directe Orange Money, Wave, Moov Money et pointage QR Code sans contact.</span>
+      <div className="min-h-screen bg-white text-[#052026] overflow-x-hidden">
+        {/* ── Slim Midnight-Teal Top Announcement Bar (LegitFit signature) ─── */}
+        <div className="bg-[#052026] text-white text-xs sm:text-sm py-2.5 px-4 text-center">
+          <span className="text-white/90">
+            Spécial Mali &amp; Sahel : encaissez vos abonnements en FCFA par Orange Money, Wave &amp; Espèces.
+          </span>{' '}
+          <Link href="/register" className="font-bold text-[#E91E78] hover:underline inline-flex items-center gap-1 ml-1">
+            Essai gratuit 14 jours <ArrowRight size={13} />
+          </Link>
         </div>
 
-        {/* ── Navbar ──────────────────────────────────────────────────────── */}
-        <nav style={{
-          position: 'sticky', top: 0, zIndex: 100,
-          background: 'rgba(9, 13, 22, 0.88)', backdropFilter: 'blur(20px)',
-          borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-          padding: '0 2rem', height: '76px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        }}>
-          {/* Brand Logo */}
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
-            <div style={{
-              background: 'linear-gradient(135deg, #10b981, #f59e0b)',
-              width: '42px', height: '42px', borderRadius: '12px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              color: '#fff', boxShadow: '0 0 20px rgba(16, 185, 129, 0.4)'
-            }}>
-              <Dumbbell size={22} />
-            </div>
-            <div>
-              <span style={{ fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.03em', color: '#fff' }}>
-                Gyme<span style={{ color: '#10b981' }}>.</span>
-              </span>
-              <span style={{
-                marginLeft: '0.4rem', fontSize: '0.65rem', fontWeight: 700,
-                padding: '2px 6px', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.15)',
-                color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)', verticalAlign: 'middle'
-              }}>
-                MALI 🇲🇱
-              </span>
-            </div>
-          </Link>
-
-          {/* Nav links */}
-          <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-            <a href="#features" style={{ color: '#94a3b8', fontSize: '0.925rem', fontWeight: 500, transition: 'color 0.2s' }}
-               onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-               onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}>
-              Fonctionnalités
-            </a>
-            <a href="#mobile-money" style={{ color: '#94a3b8', fontSize: '0.925rem', fontWeight: 500, transition: 'color 0.2s' }}
-               onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-               onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}>
-              Orange Money / Wave
-            </a>
-            <a href="#preview" style={{ color: '#94a3b8', fontSize: '0.925rem', fontWeight: 500, transition: 'color 0.2s' }}
-               onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-               onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}>
-              Aperçu Bamako
-            </a>
-            <a href="#roi" style={{ color: '#94a3b8', fontSize: '0.925rem', fontWeight: 500, transition: 'color 0.2s' }}
-               onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-               onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}>
-              Simulateur FCFA
-            </a>
-            <a href="#pricing" style={{ color: '#94a3b8', fontSize: '0.925rem', fontWeight: 500, transition: 'color 0.2s' }}
-               onMouseEnter={e => (e.currentTarget.style.color = '#fff')}
-               onMouseLeave={e => (e.currentTarget.style.color = '#94a3b8')}>
-              Tarifs
-            </a>
-          </div>
-
-          {/* Right Action buttons */}
-          <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-            <Link href="/login" className="btn-secondary-glass" style={{
-              padding: '0.65rem 1.25rem', borderRadius: '10px', fontSize: '0.925rem', textDecoration: 'none'
-            }}>
-              Espace Client
-            </Link>
-            <Link href="/register" className="btn-primary-glow" style={{
-              padding: '0.65rem 1.4rem', borderRadius: '10px', fontSize: '0.925rem', textDecoration: 'none',
-              display: 'flex', alignItems: 'center', gap: '0.5rem', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)',
-              borderColor: 'rgba(52, 211, 153, 0.4)', boxShadow: '0 0 20px rgba(16, 185, 129, 0.4)'
-            }}>
-              Essai Gratuit <ArrowRight size={16} />
-            </Link>
-          </div>
-        </nav>
-
-        {/* ── Hero Section ─────────────────────────────────────────────────── */}
-        <section style={{ padding: '5.5rem 2rem 4.5rem', textAlign: 'center', position: 'relative' }}>
-          <div style={{ maxWidth: '960px', margin: '0 auto' }}>
-            
-            {/* Live Status Badge */}
-            <motion.div initial="hidden" animate="visible" variants={fadeIn}>
-              <div className="live-pill" style={{ marginBottom: '1.75rem', padding: '0.4rem 1.1rem', background: 'rgba(16, 185, 129, 0.1)', borderColor: 'rgba(16, 185, 129, 0.3)' }}>
-                <span className="live-dot" /> Solution #1 pour les Salles de Sport et Fitness au Mali 🇲🇱
+        {/* ── Pure White Navigation ───────────────────────────────────────── */}
+        <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E4E9EC]">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 h-[76px] flex items-center justify-between gap-4">
+            <Link href="/" className="flex items-center gap-2.5 shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-[#052026] text-white flex items-center justify-center">
+                <Dumbbell size={19} className="text-[#E91E78]" strokeWidth={2.5} />
               </div>
-            </motion.div>
+              <span className="font-display font-extrabold text-xl sm:text-2xl tracking-tight text-[#052026]">
+                GYME<span className="text-[#E91E78]">FIT</span>
+              </span>
+            </Link>
 
-            {/* Main Headline */}
-            <motion.h1 initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.1 }} style={{
-              fontSize: 'clamp(2.6rem, 6vw, 4.5rem)',
-              fontWeight: 800,
-              lineHeight: 1.12,
-              letterSpacing: '-0.035em',
-              marginBottom: '1.75rem',
-            }}>
-              Le logiciel tout-en-un pour <br />
-              <span className="gradient-text-emerald">gérer votre salle de sport au Mali.</span>
-            </motion.h1>
-
-            {/* Subheading */}
-            <motion.p initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.2 }} style={{
-              fontSize: '1.25rem',
-              color: '#94a3b8',
-              maxWidth: '740px',
-              margin: '0 auto 2.75rem',
-              lineHeight: 1.65,
-            }}>
-              Fini les cahiers de pointage et les impayés. Gérez vos adhérents, encaissez par <strong>Orange Money</strong>, <strong>Wave</strong> et <strong>Espèces</strong>,
-              et relancez automatiquement les cotisations par <strong>WhatsApp</strong>.
-            </motion.p>
-
-            {/* CTA Buttons */}
-            <motion.div initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.3 }} style={{
-              display: 'flex', gap: '1.25rem', justifyContent: 'center', flexWrap: 'wrap', alignItems: 'center'
-            }}>
-              <Link href="/register" className="btn-primary-glow" style={{
-                padding: '1rem 2.25rem', borderRadius: '12px', fontSize: '1.1rem',
-                display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none',
-                background: 'linear-gradient(135deg, #10b981 0%, #047857 100%)',
-                boxShadow: '0 0 25px rgba(16, 185, 129, 0.45)'
-              }}>
-                Démarrer mon essai gratuit (14 jours) <ArrowRight size={18} />
-              </Link>
-
-              <a href="#preview" className="btn-secondary-glass" style={{
-                padding: '1rem 2rem', borderRadius: '12px', fontSize: '1.1rem',
-                display: 'inline-flex', alignItems: 'center', gap: '0.6rem', textDecoration: 'none'
-              }}>
-                <Play size={16} fill="#f1f5f9" /> Voir la démo Bamako
+            <nav className="hidden md:flex items-center gap-8 text-[15px] font-semibold text-[#052026]">
+              <a href="#features" className="hover:text-[#E91E78] transition-colors">
+                Fonctionnalités
               </a>
-            </motion.div>
+              <a href="#preview" className="hover:text-[#E91E78] transition-colors">
+                Aperçu Club
+              </a>
+              <a href="#roi" className="hover:text-[#E91E78] transition-colors">
+                Simulateur FCFA
+              </a>
+              <a href="#pricing" className="hover:text-[#E91E78] transition-colors">
+                Tarifs
+              </a>
+            </nav>
 
-            {/* Mobile Money Integration Bar */}
-            <motion.div id="mobile-money" initial="hidden" animate="visible" variants={fadeIn} transition={{ delay: 0.4 }} style={{
-              marginTop: '4rem', padding: '1.5rem 2rem', borderRadius: '16px', background: 'rgba(255, 255, 255, 0.03)',
-              border: '1px solid rgba(255, 255, 255, 0.08)', display: 'flex', alignItems: 'center', justifyContent: 'space-around',
-              flexWrap: 'wrap', gap: '1.5rem'
-            }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#ff7900', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: '0.85rem' }}>
-                  OM
-                </div>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>Orange Money Mali</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Paiement USSD & Push</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#1dc4ff', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: '0.85rem' }}>
-                  🌊
-                </div>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>Wave Mali</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>0% frais de transfert</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#005baa', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 800, fontSize: '0.85rem' }}>
-                  MM
-                </div>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>Moov Africa Malitel</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Moov Money direct</div>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <div style={{ width: '38px', height: '38px', borderRadius: '10px', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}>
-                  <Banknote size={20} />
-                </div>
-                <div style={{ textAlign: 'left' }}>
-                  <div style={{ fontWeight: 700, color: '#fff', fontSize: '0.95rem' }}>Espèces au Guichet</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Reçu SMS & WhatsApp</div>
-                </div>
-              </div>
-            </motion.div>
-
+            <div className="flex items-center gap-3 sm:gap-5 shrink-0">
+              <Link
+                href="/login"
+                className="text-sm font-bold text-[#052026] hover:text-[#E91E78] transition-colors whitespace-nowrap"
+              >
+                Connexion
+              </Link>
+              <Link
+                href="/register"
+                className="btn-legit-primary px-5 sm:px-6 py-2.5 sm:py-3 text-xs sm:text-sm whitespace-nowrap"
+              >
+                Essai gratuit
+              </Link>
+            </div>
           </div>
+        </header>
 
-          {/* ── Dashboard Preview (Adapted for Bamako, Mali) ────────────────── */}
+        {/* ── Centered Airy Hero (LegitFit signature) ─────────────────────── */}
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-16 sm:pt-20 pb-14 text-center">
+          <motion.div
+            initial={{ opacity: 0.94, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <h1 className="font-display font-extrabold text-4xl sm:text-6xl lg:text-[4.1rem] leading-[1.07] tracking-[-0.035em] text-[#052026] max-w-4xl mx-auto">
+              La gestion de salle de sport devenue simple.
+            </h1>
+
+            <p className="mt-6 text-lg sm:text-xl text-[#4B5E64] max-w-2xl mx-auto leading-relaxed font-medium">
+              Gérer une salle au Mali ou dans le Sahel demande de suivre les abonnements, réservations et paiements chaque jour. GymeFit réunit tout au même endroit — en <strong className="text-[#052026]">FCFA</strong>.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+              <Link
+                href="/register"
+                className="btn-legit-primary px-8 py-4 text-base inline-flex items-center gap-2"
+              >
+                Démarrer gratuitement (14 jours) <ArrowRight size={17} />
+              </Link>
+              <a
+                href="#pricing"
+                className="btn-legit-secondary px-7 py-4 text-base"
+              >
+                Voir les tarifs FCFA
+              </a>
+            </div>
+          </motion.div>
+
+          {/* ── Floating Product Showcase with LegitFit Metric Rings ───────── */}
           <motion.div
             id="preview"
-            initial={{ opacity: 0, y: 40 }}
+            initial={{ opacity: 0.94, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8 }}
-            style={{
-              maxWidth: '1120px',
-              margin: '4.5rem auto 0',
-              borderRadius: '20px',
-              overflow: 'hidden',
-              boxShadow: '0 30px 100px -15px rgba(16, 185, 129, 0.3), 0 0 0 1px rgba(255, 255, 255, 0.12)',
-            }}
-            className="glass-panel"
+            transition={{ duration: 0.55, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-14 relative max-w-4xl mx-auto"
           >
-            {/* Window Topbar */}
-            <div style={{
-              background: 'rgba(15, 23, 42, 0.9)',
-              padding: '0.85rem 1.5rem',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            }}>
-              <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
-                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#ef4444' }} />
-                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#eab308' }} />
-                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: '#22c55e' }} />
-                <span style={{ marginLeft: '1rem', color: '#64748b', fontSize: '0.825rem', fontFamily: 'monospace' }}>
-                  https://app.gyme-saas.com/bamako/dashboard
-                </span>
-              </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                <span className="live-pill" style={{ fontSize: '0.75rem', padding: '0.2rem 0.6rem', color: '#34d399', background: 'rgba(16, 185, 129, 0.15)' }}>
-                  <span className="live-dot" /> Club Bamako ACI 2000 (Actif)
-                </span>
-              </div>
+            {/* Floating Left Green Growth Pill (+24% FCFA) */}
+            <div className="hidden lg:flex flex-col items-center justify-center w-24 h-24 rounded-full bg-white border-[5px] border-[#16A36E]/25 shadow-[0_14px_34px_rgba(5,32,38,0.12)] absolute -left-12 -top-12 z-10">
+              <span className="font-display font-extrabold text-lg text-[#16A36E] tabular-nums">+24%</span>
+              <span className="text-[10px] font-bold text-[#4B5E64]">Recettes</span>
             </div>
 
-            {/* Dashboard Mockup Content with CFA Francs */}
-            <div style={{ padding: '2rem', textAlign: 'left', background: 'rgba(10, 15, 26, 0.75)' }}>
-              
-              {/* 4 Real-time Metric Cards in FCFA */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
-                
-                <div className="glass-card" style={{ padding: '1.25rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                    <span>Chiffre d'Affaires du Mois</span>
-                    <TrendingUp size={16} color="#34d399" />
-                  </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#fff' }}>
-                    12 450 000 <span style={{ fontSize: '1rem', color: '#34d399' }}>FCFA</span>
-                  </div>
-                  <div style={{ fontSize: '0.775rem', color: '#34d399', marginTop: '0.35rem', fontWeight: 600 }}>
-                    +24% vs mois dernier (78% Orange Money)
-                  </div>
-                </div>
+            {/* Floating Right Violet Goal Ring (96% À jour) */}
+            <div className="hidden lg:flex flex-col items-center justify-center w-24 h-24 rounded-full bg-white border-[5px] border-[#7C5CFC]/25 shadow-[0_14px_34px_rgba(5,32,38,0.12)] absolute -right-12 -top-12 z-10">
+              <span className="font-display font-extrabold text-lg text-[#7C5CFC] tabular-nums">96%</span>
+              <span className="text-[10px] font-bold text-[#4B5E64]">À jour</span>
+            </div>
 
-                <div className="glass-card" style={{ padding: '1.25rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                    <span>Adhérents Actifs</span>
-                    <Users size={16} color="#38bdf8" />
-                  </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#fff' }}>
-                    485 <span style={{ fontSize: '0.9rem', color: '#94a3b8', fontWeight: 400 }}>membres</span>
-                  </div>
-                  <div style={{ fontSize: '0.775rem', color: '#38bdf8', marginTop: '0.35rem', fontWeight: 600 }}>
-                    96.5% à jour de cotisation
-                  </div>
+            {/* Main Crisp White Dashboard Card */}
+            <div className="surface-panel rounded-3xl overflow-hidden text-left">
+              <div className="px-6 lg:px-14 py-4 bg-[#F6F8F9] border-b border-[#E4E9EC] flex items-center justify-between flex-wrap gap-3">
+                <div className="flex items-center gap-2.5">
+                  <MapPin size={16} className="text-[#E91E78]" />
+                  <span className="font-bold text-sm text-[#052026]">Club Bamako — ACI 2000</span>
                 </div>
-
-                <div className="glass-card" style={{ padding: '1.25rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                    <span>Passages Aujourd'hui (QR)</span>
-                    <QrCode size={16} color="#f59e0b" />
-                  </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#fff' }}>
-                    184 <span style={{ fontSize: '0.9rem', color: '#94a3b8', fontWeight: 400 }}>entrées</span>
-                  </div>
-                  <div style={{ fontSize: '0.775rem', color: '#f59e0b', marginTop: '0.35rem', fontWeight: 600 }}>
-                    Pic : 18h00 - 20h30 (Heure de descente)
-                  </div>
-                </div>
-
-                <div className="glass-card" style={{ padding: '1.25rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', color: '#94a3b8', fontSize: '0.85rem', marginBottom: '0.5rem' }}>
-                    <span>Relances WhatsApp Envoyées</span>
-                    <MessageSquare size={16} color="#10b981" />
-                  </div>
-                  <div style={{ fontSize: '1.85rem', fontWeight: 800, color: '#fff' }}>
-                    32 <span style={{ fontSize: '0.9rem', color: '#94a3b8', fontWeight: 400 }}>alertes</span>
-                  </div>
-                  <div style={{ fontSize: '0.775rem', color: '#10b981', marginTop: '0.35rem', fontWeight: 600 }}>
-                    28 cotisations renouvelées en 24h
-                  </div>
-                </div>
-
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#0F7B52] border border-[#A7F3D0]">
+                  <span className="w-2 h-2 rounded-full bg-[#16A36E]" /> Caisse en direct · XOF
+                </span>
               </div>
 
-              {/* Split View : Classes & Real-time Check-ins with Malian Names */}
-              <div style={{ display: 'grid', gridTemplateColumns: '1.5fr 1.3fr', gap: '1.5rem' }}>
-                
-                {/* Cours du jour à Bamako */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <Calendar size={18} color="#10b981" /> Planning des Séances (ACI 2000)
+              <div className="p-6 sm:p-8 bg-white">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="rounded-2xl bg-[#F6F8F9] border border-[#E4E9EC] p-5">
+                    <div className="text-xs font-bold text-[#4B5E64]">Encaissements du mois</div>
+                    <div className="mt-2 font-display font-extrabold text-2xl sm:text-3xl tabular-nums text-[#052026]">
+                      12 450 000 <span className="text-sm font-mono text-[#E91E78]">FCFA</span>
                     </div>
-                    <span style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Aujourd'hui</span>
+                    <div className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#16A36E]">
+                      <TrendingUp size={13} /> 78 % via Orange Money &amp; Wave
+                    </div>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                    
-                    <div style={{
-                      padding: '0.85rem 1rem', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                    }}>
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>Musculation & Force Athlétique</div>
-                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>17:30 - 18:30 • Coach Ousmane Traoré</div>
-                      </div>
-                      <span style={{
-                        background: 'rgba(16, 185, 129, 0.15)', color: '#34d399', border: '1px solid rgba(16, 185, 129, 0.3)',
-                        padding: '3px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700
-                      }}>
-                        20/20 COMPLET
-                      </span>
+                  <div className="rounded-2xl bg-[#F6F8F9] border border-[#E4E9EC] p-5">
+                    <div className="text-xs font-bold text-[#4B5E64]">Adhérents actifs</div>
+                    <div className="mt-2 font-display font-extrabold text-2xl sm:text-3xl tabular-nums text-[#052026]">
+                      485
                     </div>
+                    <div className="mt-1.5 text-xs font-bold text-[#7C5CFC]">96,5 % à jour de cotisation</div>
+                  </div>
 
-                    <div style={{
-                      padding: '0.85rem 1rem', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                    }}>
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>Afro Fitness & Cardio Danse</div>
-                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>18:45 - 19:45 • Coach Aïssata Koné</div>
-                      </div>
-                      <span style={{
-                        background: 'rgba(56, 189, 248, 0.15)', color: '#38bdf8', border: '1px solid rgba(56, 189, 248, 0.3)',
-                        padding: '3px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700
-                      }}>
-                        25/30 INSCRITS
-                      </span>
+                  <div className="rounded-2xl bg-[#F6F8F9] border border-[#E4E9EC] p-5">
+                    <div className="text-xs font-bold text-[#4B5E64]">Entrées QR du jour</div>
+                    <div className="mt-2 font-display font-extrabold text-2xl sm:text-3xl tabular-nums text-[#052026]">
+                      184
                     </div>
-
-                    <div style={{
-                      padding: '0.85rem 1rem', borderRadius: '10px', background: 'rgba(255, 255, 255, 0.03)',
-                      border: '1px solid rgba(255, 255, 255, 0.06)', display: 'flex', justifyContent: 'space-between', alignItems: 'center'
-                    }}>
-                      <div>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.95rem' }}>CrossTraining & Boxe Conditioning</div>
-                        <div style={{ fontSize: '0.8rem', color: '#94a3b8', marginTop: '0.2rem' }}>20:00 - 21:00 • Coach Mamadou Diallo</div>
-                      </div>
-                      <span style={{
-                        background: 'rgba(245, 158, 11, 0.15)', color: '#fbbf24', border: '1px solid rgba(245, 158, 11, 0.3)',
-                        padding: '3px 8px', borderRadius: '6px', fontSize: '0.75rem', fontWeight: 700
-                      }}>
-                        16/18 INSCRITS
-                      </span>
-                    </div>
-
+                    <div className="mt-1.5 text-xs font-semibold text-[#4B5E64]">Pic 18h00 – 20h30</div>
                   </div>
                 </div>
 
-                {/* Pointages récents au guichet avec Mobile Money */}
-                <div className="glass-card" style={{ padding: '1.5rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
-                    <div style={{ fontWeight: 700, fontSize: '1.05rem', color: '#fff', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                      <QrCode size={18} color="#34d399" /> Entrées Récentes au Club
+                {/* Live Payments Feed */}
+                <div className="mt-6 rounded-2xl border border-[#E4E9EC] divide-y divide-[#E4E9EC]">
+                  {[
+                    { member: 'Aminata Diallo', method: 'Orange Money Mali', plan: 'Club Pro', amount: '30 000 FCFA' },
+                    { member: 'Moussa Traoré', method: 'Wave Mali', plan: 'VIP', amount: '50 000 FCFA' },
+                    { member: 'Ibrahim Keïta', method: 'Espèces (Guichet)', plan: 'Essentiel', amount: '15 000 FCFA' },
+                  ].map((tx) => (
+                    <div key={tx.member} className="px-4 py-3 flex items-center justify-between gap-4">
+                      <div>
+                        <div className="text-sm font-bold text-[#052026]">{tx.member}</div>
+                        <div className="text-xs text-[#4B5E64]">{tx.plan} · {tx.method}</div>
+                      </div>
+                      <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-[#ECFDF5] text-[#0F7B52] tabular-nums">
+                        +{tx.amount}
+                      </span>
                     </div>
-                  </div>
-
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
-                    
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.5rem 0' }}>
-                      <div style={{
-                        width: '38px', height: '38px', borderRadius: '50%', background: '#ff7900',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#fff'
-                      }}>
-                        MD
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.9rem' }}>Moussa Diarra</div>
-                        <div style={{ fontSize: '0.775rem', color: '#94a3b8' }}>Abonnement PRO • Orange Money</div>
-                      </div>
-                      <span style={{ color: '#34d399', fontSize: '0.75rem', fontWeight: 700 }}>Pass Valide ✓</span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.5rem 0' }}>
-                      <div style={{
-                        width: '38px', height: '38px', borderRadius: '50%', background: '#1dc4ff',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#fff'
-                      }}>
-                        FC
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.9rem' }}>Fatoumata Coulibaly</div>
-                        <div style={{ fontSize: '0.775rem', color: '#94a3b8' }}>Abonnement VIP • Wave Mali</div>
-                      </div>
-                      <span style={{ color: '#34d399', fontSize: '0.75rem', fontWeight: 700 }}>Pass Valide ✓</span>
-                    </div>
-
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', padding: '0.5rem 0' }}>
-                      <div style={{
-                        width: '38px', height: '38px', borderRadius: '50%', background: '#10b981',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: '0.85rem', color: '#fff'
-                      }}>
-                        IK
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 600, color: '#fff', fontSize: '0.9rem' }}>Ibrahim Keita</div>
-                        <div style={{ fontSize: '0.775rem', color: '#94a3b8' }}>Abonnement BASIC • Espèces au guichet</div>
-                      </div>
-                      <span style={{ color: '#34d399', fontSize: '0.75rem', fontWeight: 700 }}>Pass Valide ✓</span>
-                    </div>
-
-                  </div>
+                  ))}
                 </div>
-
               </div>
-
             </div>
           </motion.div>
 
-        </section>
-
-        {/* ── Features Section ────────────────────────────────────────────── */}
-        <section id="features" style={{ padding: '7rem 2rem', maxWidth: '1240px', margin: '0 auto' }}>
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-50px' }} variants={fadeIn} style={{ textAlign: 'center', marginBottom: '4.5rem' }}>
-            <span className="live-pill" style={{ marginBottom: '1rem', color: '#34d399', borderColor: 'rgba(52, 211, 153, 0.3)', background: 'rgba(16, 185, 129, 0.1)' }}>
-              CONÇU POUR LE MALI & L'AFRIQUE DE L'OUEST
-            </span>
-            <h2 style={{ fontSize: 'clamp(2.25rem, 4vw, 3.25rem)', fontWeight: 800, letterSpacing: '-0.025em', marginTop: '0.5rem', color: '#fff' }}>
-              Une technologie mondiale, taillée pour nos réalités.
-            </h2>
-            <p style={{ color: '#94a3b8', fontSize: '1.15rem', maxWidth: '680px', margin: '1rem auto 0', lineHeight: 1.6 }}>
-              De la gestion des espèces aux prélèvements Orange Money et Wave, pilotez votre club sans aucune complication technique.
-            </p>
-          </motion.div>
-
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={stagger} style={{
-            display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(350px, 1fr))', gap: '1.75rem'
-          }}>
-            {FEATURES.map((item, i) => (
-              <motion.div key={i} variants={fadeIn} className="glass-card" style={{ padding: '2.25rem', textAlign: 'left' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
-                  <div style={{
-                    width: '52px', height: '52px', borderRadius: '14px',
-                    background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.2), rgba(245, 158, 11, 0.2))',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#34d399'
-                  }}>
-                    <item.icon size={26} strokeWidth={2.2} />
-                  </div>
-                  <span style={{
-                    fontSize: '0.75rem', fontWeight: 700, padding: '4px 10px', borderRadius: '6px',
-                    background: 'rgba(255, 255, 255, 0.05)', color: '#cbd5e1', border: '1px solid rgba(255, 255, 255, 0.08)'
-                  }}>
-                    {item.badge}
-                  </span>
-                </div>
-                <h3 style={{ fontSize: '1.3rem', fontWeight: 700, color: '#fff', marginBottom: '0.75rem', letterSpacing: '-0.01em' }}>
-                  {item.title}
-                </h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.975rem', lineHeight: 1.65 }}>
-                  {item.desc}
-                </p>
-              </motion.div>
+          {/* Local Payment Strip */}
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-10 gap-y-4 text-sm font-bold text-[#4B5E64]">
+            {[
+              { code: 'OM', label: 'Orange Money', color: '#E57A1A' },
+              { code: 'WV', label: 'Wave', color: '#0EA5E9' },
+              { code: 'MM', label: 'Moov Money', color: '#2563EB' },
+              { code: 'SM', label: 'Sama Money', color: '#D97706' },
+              { code: 'XOF', label: 'Espèces Guichet', color: '#16A36E' },
+            ].map((p) => (
+              <div key={p.code} className="inline-flex items-center gap-2.5">
+                <span
+                  style={{ backgroundColor: p.color }}
+                  className="w-7 h-7 rounded-lg text-white font-mono text-[11px] font-bold flex items-center justify-center"
+                >
+                  {p.code}
+                </span>
+                <span className="text-[#052026]">{p.label}</span>
+              </div>
             ))}
-          </motion.div>
+          </div>
         </section>
 
-        {/* ── Interactive ROI Simulator Section (FCFA) ────────────────────── */}
-        <section id="roi" style={{ padding: '6rem 2rem', background: 'rgba(15, 23, 42, 0.5)', borderTop: '1px solid rgba(255, 255, 255, 0.06)', borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
-          <div style={{ maxWidth: '960px', margin: '0 auto', textAlign: 'center' }}>
-            
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}>
-              <span className="live-pill" style={{ marginBottom: '1rem', color: '#fbbf24', borderColor: 'rgba(245, 158, 11, 0.3)', background: 'rgba(245, 158, 11, 0.1)' }}>
-                SIMULATEUR DE RENTABILITÉ EN FCFA
-              </span>
-              <h2 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>
-                Combien de FCFA allez-vous récupérer chaque mois ?
+        {/* ── Features Section (Soft Mist Background) ─────────────────────── */}
+        <section id="features" className="bg-[#F6F8F9] border-y border-[#E4E9EC] py-20 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#052026]">
+                Tout ce dont votre salle a besoin, sans complexité.
               </h2>
-              <p style={{ color: '#94a3b8', fontSize: '1.1rem', marginBottom: '3.5rem' }}>
-                Grâce aux relances automatiques WhatsApp et au blocage des accès aux membres non à jour.
+              <p className="mt-4 text-base sm:text-lg text-[#4B5E64]">
+                Un seul outil clair et rapide, pensé pour les équipes d&apos;accueil au Mali et dans tout le Sahel.
               </p>
-            </motion.div>
+            </div>
 
-            <div className="glass-panel" style={{ padding: '3rem', borderRadius: '20px' }}>
-              
-              <div style={{ marginBottom: '3rem', textAlign: 'left' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                  <span style={{ fontSize: '1.1rem', fontWeight: 600, color: '#e2e8f0' }}>Nombre d'adhérents inscrits :</span>
-                  <span style={{ fontSize: '1.85rem', fontWeight: 800, color: '#34d399' }}>{memberCount} membres</span>
+            <div className="mt-14 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                {
+                  icon: Smartphone,
+                  color: '#E91E78',
+                  bg: '#FDF2F7',
+                  title: 'Encaissements Mobile Money & Espèces',
+                  desc: 'Validez les cotisations Orange Money, Wave, Moov Money, Sama Money et guichet en 2 clics avec reçu automatique en FCFA.',
+                },
+                {
+                  icon: QrCode,
+                  color: '#16A36E',
+                  bg: '#ECFDF5',
+                  title: 'Pointage QR Code en 1 seconde',
+                  desc: 'Scannez le pass numérique du membre à l’entrée pour savoir immédiatement s’il est à jour de cotisation.',
+                },
+                {
+                  icon: MessageSquare,
+                  color: '#7C5CFC',
+                  bg: '#F5F3FF',
+                  title: 'Relances WhatsApp automatiques',
+                  desc: 'Réduisez drastiquement les impayés grâce aux rappels d’échéance envoyés là où vos membres répondent vraiment.',
+                },
+                {
+                  icon: Building2,
+                  color: '#052026',
+                  bg: '#EEF2F4',
+                  title: 'Gestion Multi-Salles & Carte GPS',
+                  desc: 'Pilotez toutes vos salles (Bamako, Sikasso, Ségou, Dakar, Ouagadougou) avec des droits séparés pour chaque gérant.',
+                },
+                {
+                  icon: Calendar,
+                  color: '#D97706',
+                  bg: '#FFFBEB',
+                  title: 'Planning & Capacité des Cours',
+                  desc: 'Organisez Musculation, Fitness, Cardio et Boxe avec blocage automatique dès qu’un cours affiche complet.',
+                },
+                {
+                  icon: WifiOff,
+                  color: '#0EA5E9',
+                  bg: '#F0F9FF',
+                  title: 'Rapide sur 3G / 4G',
+                  desc: 'Interface légère avec compression réseau intégrée, fluide sur ordinateur d’accueil comme sur smartphone.',
+                },
+              ].map((feat) => {
+                const Icon = feat.icon;
+                return (
+                  <div key={feat.title} className="surface-card p-7">
+                    <div
+                      style={{ backgroundColor: feat.bg, color: feat.color }}
+                      className="w-12 h-12 rounded-2xl flex items-center justify-center"
+                    >
+                      <Icon size={22} />
+                    </div>
+                    <h3 className="mt-5 font-display font-extrabold text-xl text-[#052026]">{feat.title}</h3>
+                    <p className="mt-2.5 text-sm text-[#4B5E64] leading-relaxed">{feat.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ── Interactive FCFA ROI Simulator ──────────────────────────────── */}
+        <section id="roi" className="max-w-6xl mx-auto px-4 sm:px-6 py-20">
+          <div className="rounded-3xl bg-[#052026] text-white p-8 sm:p-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6">
+              <h2 className="font-display font-extrabold text-3xl sm:text-4xl leading-tight">
+                Estimez vos gains mensuels en FCFA.
+              </h2>
+              <p className="mt-3 text-white/75 leading-relaxed">
+                Déplacez le curseur selon le nombre d&apos;adhérents de votre salle pour calculer les cotisations récupérées chaque mois.
+              </p>
+
+              <div className="mt-8">
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-sm font-semibold text-white/90">Adhérents dans votre club</span>
+                  <span className="font-mono font-bold text-lg text-[#E91E78] tabular-nums">
+                    {memberCount} membres
+                  </span>
                 </div>
                 <input
                   type="range"
-                  min="50"
-                  max="1500"
-                  step="25"
+                  min={50}
+                  max={1200}
+                  step={25}
                   value={memberCount}
-                  onChange={e => setMemberCount(Number(e.target.value))}
+                  onChange={(e) => setMemberCount(Number(e.target.value))}
+                  aria-label="Nombre d'adhérents"
                 />
-                <div style={{ display: 'flex', justifyContent: 'space-between', color: '#64748b', fontSize: '0.8rem', marginTop: '0.5rem' }}>
-                  <span>50 membres</span>
-                  <span>300 membres</span>
-                  <span>750 membres</span>
-                  <span>1500+ membres</span>
+              </div>
+            </div>
+
+            <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-2xl bg-white/10 border border-white/15 p-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-white/75 uppercase tracking-wider">
+                  <Banknote size={15} className="text-[#E91E78]" /> Recettes sécurisées
                 </div>
+                <div className="mt-3 font-display font-extrabold text-3xl tabular-nums text-white">
+                  +{formatFcfa(revenueGainedPerMonth)}
+                </div>
+                <div className="mt-1 font-mono text-xs font-bold text-[#4AD99D]">FCFA / mois</div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.5rem', textAlign: 'center' }}>
-                
-                <div className="glass-card" style={{ padding: '1.75rem' }}>
-                  <div style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '0.5rem' }}>Cotisations récupérées / mois</div>
-                  <div style={{ fontSize: '2.25rem', fontWeight: 800, color: '#34d399' }}>
-                    +{revenueGainedPerMonth.toLocaleString()} <span style={{ fontSize: '1rem' }}>FCFA</span>
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.25rem' }}>grâce au contrôle QR et relances WhatsApp</div>
+              <div className="rounded-2xl bg-white/10 border border-white/15 p-6">
+                <div className="flex items-center gap-2 text-xs font-bold text-white/75 uppercase tracking-wider">
+                  <Clock size={15} className="text-[#4AD99D]" /> Temps économisé
                 </div>
-
-                <div className="glass-card" style={{ padding: '1.75rem' }}>
-                  <div style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '0.5rem' }}>Temps d'accueil économisé</div>
-                  <div style={{ fontSize: '2.25rem', fontWeight: 800, color: '#38bdf8' }}>
-                    ~{hoursSavedPerMonth} heures
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.25rem' }}>de saisie et pointage manuel par mois</div>
+                <div className="mt-3 font-display font-extrabold text-3xl tabular-nums text-white">
+                  {hoursSavedPerMonth} h
                 </div>
-
-                <div className="glass-card" style={{ padding: '1.75rem' }}>
-                  <div style={{ fontSize: '0.9rem', color: '#94a3b8', marginBottom: '0.5rem' }}>Retours sur investissement</div>
-                  <div style={{ fontSize: '2.25rem', fontWeight: 800, color: '#fbbf24' }}>
-                    x 15 ROI
-                  </div>
-                  <div style={{ fontSize: '0.8rem', color: '#64748b', marginTop: '0.25rem' }}>par rapport au coût de l'abonnement Gyme</div>
-                </div>
-
+                <div className="mt-1 text-xs font-semibold text-white/75">chaque mois à l&apos;accueil</div>
               </div>
-
             </div>
           </div>
         </section>
 
-        {/* ── Testimonials (Bamako, Mali) ─────────────────────────────────── */}
-        <section style={{ padding: '7rem 2rem', maxWidth: '1240px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '4.5rem' }}>
-            <span className="live-pill" style={{ marginBottom: '1rem', color: '#fbbf24', borderColor: 'rgba(245, 158, 11, 0.3)', background: 'rgba(245, 158, 11, 0.1)' }}>
-              TÉMOIGNAGES DE GÉRANTS AU MALI
-            </span>
-            <h2 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginTop: '0.5rem' }}>
-              Adopté par les clubs et studios de référence à Bamako.
-            </h2>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem' }}>
-            
-            <div className="glass-card" style={{ padding: '2rem', textAlign: 'left' }}>
-              <div style={{ display: 'flex', color: '#fbbf24', marginBottom: '1.25rem' }}>
-                {[...Array(5)].map((_, i) => <Star key={i} size={16} fill="#fbbf24" />)}
-              </div>
-              <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.7, marginBottom: '1.5rem' }}>
-                « Avant Gyme SAAS, au moins 25% des membres continuaient à s’entraîner avec des cotisations en retard. Aujourd'hui, avec le scan QR à l’accueil et Orange Money, nos recettes ont grimpé immédiatement. »
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#ff7900', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-                  OT
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, color: '#fff' }}>Oumar Traoré</div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Gérant @ Fitness Club ACI 2000 (Bamako)</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="glass-card" style={{ padding: '2rem', textAlign: 'left' }}>
-              <div style={{ display: 'flex', color: '#fbbf24', marginBottom: '1.25rem' }}>
-                {[...Array(5)].map((_, i) => <Star key={i} size={16} fill="#fbbf24" />)}
-              </div>
-              <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.7, marginBottom: '1.5rem' }}>
-                « Le rappel WhatsApp automatique 3 jours avant la fin de l’abonnement est magique. Les membres nous envoient directement leur transfert Wave sans qu’on ait à les courir après ! »
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#10b981', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-                  AD
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, color: '#fff' }}>Aminata Diakité</div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Fondatrice @ Ladies Gym & Spa (Badalabougou)</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="glass-card" style={{ padding: '2rem', textAlign: 'left' }}>
-              <div style={{ display: 'flex', color: '#fbbf24', marginBottom: '1.25rem' }}>
-                {[...Array(5)].map((_, i) => <Star key={i} size={16} fill="#fbbf24" />)}
-              </div>
-              <p style={{ color: '#cbd5e1', fontSize: '1rem', lineHeight: 1.7, marginBottom: '1.5rem' }}>
-                « Nous avons deux salles (Hamdallaye et Sotuba). La gestion multi-clubs me permet de voir en direct depuis mon téléphone les recettes journalières et le nombre de passages. »
-              </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: '#3b82f6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700 }}>
-                  SC
-                </div>
-                <div>
-                  <div style={{ fontWeight: 700, color: '#fff' }}>Sekou Coulibaly</div>
-                  <div style={{ fontSize: '0.8rem', color: '#94a3b8' }}>Propriétaire @ Mandé Cross Gym Bamako</div>
-                </div>
-              </div>
-            </div>
-
-          </div>
-        </section>
-
-        {/* ── Pricing Section in Francs CFA ───────────────────────────────── */}
-        <section id="pricing" style={{ padding: '7rem 2rem', background: 'rgba(15, 23, 42, 0.6)', borderTop: '1px solid rgba(255, 255, 255, 0.08)' }}>
-          <div style={{ maxWidth: '1240px', margin: '0 auto', textAlign: 'center' }}>
-            
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeIn}>
-              <span className="live-pill" style={{ marginBottom: '1rem', color: '#34d399', borderColor: 'rgba(16, 185, 129, 0.3)', background: 'rgba(16, 185, 129, 0.1)' }}>
-                TARIFS TRANSPARENTS EN FRANCS CFA (FCFA)
-              </span>
-              <h2 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '1rem' }}>
-                Un investissement minime pour votre club, des gains immédiats.
+        {/* ── Pricing in FCFA ─────────────────────────────────────────────── */}
+        <section id="pricing" className="bg-[#F6F8F9] border-t border-[#E4E9EC] py-20 px-4 sm:px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="text-center max-w-2xl mx-auto">
+              <h2 className="font-display font-extrabold text-3xl sm:text-4xl text-[#052026]">
+                Des tarifs clairs en Francs CFA.
               </h2>
-              <p style={{ color: '#94a3b8', fontSize: '1.1rem', marginBottom: '2.5rem' }}>
-                Payable par Orange Money, Wave ou Virement. 14 jours d’essai sans engagement.
+              <p className="mt-3 text-[#4B5E64]">
+                Essayez gratuitement pendant 14 jours. Sans engagement, sans carte bancaire requise.
               </p>
 
-              {/* Annual/Monthly Toggle */}
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '1rem', background: 'rgba(30, 41, 59, 0.7)', padding: '6px 12px', borderRadius: '99px', marginBottom: '4rem', border: '1px solid rgba(255, 255, 255, 0.1)' }}>
-                <span style={{ fontSize: '0.9rem', color: !annualBilling ? '#fff' : '#94a3b8', fontWeight: 600 }}>Paiement Mensuel</span>
+              <div className="mt-7 inline-flex items-center p-1 rounded-full bg-white border border-[#D5DEE3]">
                 <button
-                  onClick={() => setAnnualBilling(b => !b)}
-                  style={{
-                    width: '48px', height: '26px', borderRadius: '99px', background: annualBilling ? '#10b981' : '#475569',
-                    position: 'relative', border: 'none', cursor: 'pointer', transition: 'background 0.25s'
-                  }}
-                  aria-label="Basculer facturation annuelle"
+                  onClick={() => setAnnualBilling(false)}
+                  className={`px-5 py-2 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+                    !annualBilling ? 'bg-[#052026] text-white' : 'text-[#4B5E64] hover:text-[#052026]'
+                  }`}
                 >
-                  <div style={{
-                    width: '20px', height: '20px', borderRadius: '50%', background: '#fff',
-                    position: 'absolute', top: '3px', left: annualBilling ? '25px' : '3px', transition: 'left 0.25s'
-                  }} />
+                  Mensuel
                 </button>
-                <span style={{ fontSize: '0.9rem', color: annualBilling ? '#fff' : '#94a3b8', fontWeight: 600 }}>
-                  Paiement Annuel <span style={{ background: '#10b981', color: '#fff', fontSize: '0.725rem', padding: '2px 8px', borderRadius: '99px', marginLeft: '0.25rem' }}>2 mois offerts</span>
-                </span>
+                <button
+                  onClick={() => setAnnualBilling(true)}
+                  className={`px-5 py-2 rounded-full text-sm font-bold transition-colors cursor-pointer ${
+                    annualBilling ? 'bg-[#052026] text-white' : 'text-[#4B5E64] hover:text-[#052026]'
+                  }`}
+                >
+                  Annuel (-17 %)
+                </button>
               </div>
-            </motion.div>
-
-            {/* Pricing Cards Grid in FCFA */}
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '2rem', alignItems: 'stretch' }}>
-              
-              {/* Formule BASIC */}
-              <div className="glass-card" style={{ padding: '3rem 2.25rem', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Formule BASIC</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.925rem', minHeight: '44px', marginBottom: '1.5rem' }}>
-                  Pour les salles de quartier, coachs privés et studios indépendants.
-                </p>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '2rem' }}>
-                  {annualBilling ? '15 000' : '19 000'} <span style={{ fontSize: '1rem', color: '#94a3b8', fontWeight: 500 }}>FCFA /mois</span>
-                </div>
-                <Link href="/register" className="btn-secondary-glass" style={{
-                  display: 'block', textAlign: 'center', padding: '0.85rem', borderRadius: '10px',
-                  fontWeight: 600, textDecoration: 'none', marginBottom: '2.5rem'
-                }}>
-                  Démarrer l'essai gratuit 14j
-                </Link>
-                <div style={{ flex: 1 }}>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Jusqu'à 150 membres actifs</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Pointage QR Code mobile</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Gestion des paiements Espèces & Mobile</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Support WhatsApp 7j/7</li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* Formule PREMIUM (Recommandé) */}
-              <div className="glass-card" style={{
-                padding: '3rem 2.25rem', textAlign: 'left', display: 'flex', flexDirection: 'column',
-                position: 'relative', borderColor: '#10b981', boxShadow: '0 0 45px rgba(16, 185, 129, 0.25)'
-              }}>
-                <div style={{
-                  position: 'absolute', top: '-14px', left: '50%', transform: 'translateX(-50%)',
-                  background: 'linear-gradient(135deg, #10b981, #059669)', color: '#fff', fontSize: '0.75rem',
-                  fontWeight: 800, padding: '5px 14px', borderRadius: '99px', textTransform: 'uppercase', letterSpacing: '0.05em',
-                  boxShadow: '0 4px 12px rgba(16, 185, 129, 0.4)'
-                }}>
-                  ⭐ Le Plus Populaire au Mali
-                </div>
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Formule PREMIUM</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.925rem', minHeight: '44px', marginBottom: '1.5rem' }}>
-                  La solution complète pour les salles de fitness et box CrossFit bien établies.
-                </p>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '2rem' }}>
-                  {annualBilling ? '32 000' : '39 000'} <span style={{ fontSize: '1rem', color: '#94a3b8', fontWeight: 500 }}>FCFA /mois</span>
-                </div>
-                <Link href="/register" className="btn-primary-glow" style={{
-                  display: 'block', textAlign: 'center', padding: '0.85rem', borderRadius: '10px',
-                  fontWeight: 600, textDecoration: 'none', marginBottom: '2.5rem',
-                  background: 'linear-gradient(135deg, #10b981 0%, #047857 100%)'
-                }}>
-                  Essayer PREMIUM 14 jours
-                </Link>
-                <div style={{ flex: 1 }}>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#fff', fontWeight: 600, fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Membres actifs illimités</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#fff', fontWeight: 600, fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Relances automatiques WhatsApp & SMS</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#fff', fontWeight: 600, fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Encaissements Orange Money & Wave direct</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Mode Hors-Ligne en cas de coupure réseau</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#34d399" /> Statistiques de fréquentation et recettes</li>
-                  </ul>
-                </div>
-              </div>
-
-              {/* Formule VIP / Chaînes & Multi-Salles */}
-              <div className="glass-card" style={{ padding: '3rem 2.25rem', textAlign: 'left', display: 'flex', flexDirection: 'column' }}>
-                <h3 style={{ fontSize: '1.4rem', fontWeight: 800, color: '#fff', marginBottom: '0.5rem' }}>Formule VIP</h3>
-                <p style={{ color: '#94a3b8', fontSize: '0.925rem', minHeight: '44px', marginBottom: '1.5rem' }}>
-                  Pour les franchises, hôtels haut de gamme et réseaux multi-sites à Bamako.
-                </p>
-                <div style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginBottom: '2rem' }}>
-                  {annualBilling ? '59 000' : '69 000'} <span style={{ fontSize: '1rem', color: '#94a3b8', fontWeight: 500 }}>FCFA /mois</span>
-                </div>
-                <Link href="/register" className="btn-secondary-glass" style={{
-                  display: 'block', textAlign: 'center', padding: '0.85rem', borderRadius: '10px',
-                  fontWeight: 600, textDecoration: 'none', marginBottom: '2.5rem'
-                }}>
-                  Contacter notre équipe locale
-                </Link>
-                <div style={{ flex: 1 }}>
-                  <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#f59e0b" /> Salles et clubs illimités</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#f59e0b" /> Migration sur mesure de vos registres</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#f59e0b" /> Formation de vos équipes sur place à Bamako</li>
-                    <li style={{ display: 'flex', gap: '0.75rem', color: '#cbd5e1', fontSize: '0.925rem' }}><Check size={18} color="#f59e0b" /> Support prioritaire téléphonique direct</li>
-                  </ul>
-                </div>
-              </div>
-
             </div>
 
+            <div className="mt-12 grid grid-cols-1 lg:grid-cols-3 gap-6">
+              {PLANS.map((plan) => {
+                const price = annualBilling ? plan.annual : plan.monthly;
+                return (
+                  <div
+                    key={plan.name}
+                    className={`rounded-3xl p-8 flex flex-col justify-between bg-white border ${
+                      plan.featured
+                        ? 'border-2 border-[#E91E78] shadow-[0_20px_50px_rgba(233,30,120,0.12)]'
+                        : 'border-[#E4E9EC]'
+                    }`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="font-display font-extrabold text-xl text-[#052026]">{plan.name}</h3>
+                        {plan.featured && (
+                          <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#FDF2F7] text-[#E91E78]">
+                            Populaire
+                          </span>
+                        )}
+                      </div>
+                      <p className="mt-2 text-sm text-[#4B5E64]">{plan.desc}</p>
+
+                      <div className="mt-6 flex items-baseline gap-1.5">
+                        <span className="font-display font-extrabold text-4xl tabular-nums text-[#052026]">
+                          {formatFcfa(price)}
+                        </span>
+                        <span className="font-mono text-sm font-bold text-[#E91E78]">FCFA</span>
+                        <span className="text-sm text-[#4B5E64]">/ mois</span>
+                      </div>
+
+                      <ul className="mt-6 space-y-3">
+                        {plan.items.map((item) => (
+                          <li key={item} className="flex items-start gap-2.5 text-sm text-[#052026]">
+                            <Check size={16} className="text-[#16A36E] shrink-0 mt-0.5" strokeWidth={2.5} />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <Link
+                      href="/register"
+                      className={`mt-8 w-full py-3.5 text-center text-sm font-bold ${
+                        plan.featured ? 'btn-legit-primary' : 'btn-legit-secondary'
+                      }`}
+                    >
+                      Choisir {plan.name}
+                    </Link>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </section>
 
-        {/* ── FAQ Section ─────────────────────────────────────────────────── */}
-        <section id="faq" style={{ padding: '7rem 2rem', maxWidth: '840px', margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: '4rem' }}>
-            <span className="live-pill" style={{ marginBottom: '1rem', color: '#38bdf8', borderColor: 'rgba(56, 189, 248, 0.3)', background: 'rgba(56, 189, 248, 0.1)' }}>
-              QUESTIONS FRÉQUENTES AU MALI
-            </span>
-            <h2 style={{ fontSize: '2.5rem', fontWeight: 800, color: '#fff', marginTop: '0.5rem' }}>
-              Tout ce que vous devez savoir.
-            </h2>
-          </div>
+        {/* ── FAQ ─────────────────────────────────────────────────────────── */}
+        <section className="max-w-3xl mx-auto px-4 sm:px-6 py-20">
+          <h2 className="font-display font-extrabold text-3xl text-center text-[#052026]">
+            Questions fréquentes
+          </h2>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            {FAQS.map((faq, idx) => {
-              const isOpen = openFaq === idx;
+          <div className="mt-10 space-y-3">
+            {FAQS.map((faq, i) => {
+              const isOpen = openFaq === i;
               return (
-                <div
-                  key={idx}
-                  className="glass-card"
-                  style={{
-                    padding: '1.5rem',
-                    cursor: 'pointer',
-                    borderColor: isOpen ? 'rgba(16, 185, 129, 0.4)' : 'rgba(255, 255, 255, 0.08)',
-                  }}
-                  onClick={() => setOpenFaq(isOpen ? null : idx)}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: '#fff' }}>
-                      {faq.q}
-                    </h3>
-                    <span style={{ fontSize: '1.25rem', color: '#34d399', fontWeight: 600 }}>
-                      {isOpen ? '−' : '+'}
-                    </span>
-                  </div>
+                <div key={faq.q} className="rounded-2xl bg-[#F6F8F9] border border-[#E4E9EC] overflow-hidden">
+                  <button
+                    onClick={() => setOpenFaq(isOpen ? null : i)}
+                    className="w-full px-6 py-5 text-left flex items-center justify-between gap-4 cursor-pointer"
+                  >
+                    <span className="font-bold text-base text-[#052026]">{faq.q}</span>
+                    <ChevronDown
+                      size={18}
+                      className={`text-[#E91E78] shrink-0 transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
                   {isOpen && (
-                    <p style={{ marginTop: '1rem', color: '#94a3b8', lineHeight: 1.65, fontSize: '0.95rem' }}>
+                    <div className="px-6 pb-5 text-sm text-[#4B5E64] leading-relaxed">
                       {faq.a}
-                    </p>
+                    </div>
                   )}
                 </div>
               );
@@ -912,74 +551,35 @@ export default function Home() {
           </div>
         </section>
 
-        {/* ── Final CTA Banner ────────────────────────────────────────────── */}
-        <section style={{
-          padding: '6rem 2rem',
-          margin: '0 2rem 4rem',
-          borderRadius: '24px',
-          background: 'linear-gradient(135deg, rgba(16, 185, 129, 0.25) 0%, rgba(245, 158, 11, 0.15) 100%)',
-          border: '1px solid rgba(255, 255, 255, 0.15)',
-          textAlign: 'center',
-          boxShadow: '0 30px 60px -15px rgba(0, 0, 0, 0.5)'
-        }}>
-          <div style={{ maxWidth: '720px', margin: '0 auto' }}>
-            <span className="live-pill" style={{ marginBottom: '1.25rem', background: 'rgba(16, 185, 129, 0.15)', color: '#34d399' }}>
-              <span className="live-dot" /> Démarrage Immédiat au Mali 🇲🇱
-            </span>
-            <h2 style={{ fontSize: 'clamp(2.25rem, 4.5vw, 3.25rem)', fontWeight: 800, color: '#fff', marginBottom: '1.25rem', letterSpacing: '-0.025em' }}>
-              Modernisez la gestion de votre salle dès aujourd'hui.
-            </h2>
-            <p style={{ color: '#cbd5e1', fontSize: '1.15rem', marginBottom: '2.5rem', lineHeight: 1.6 }}>
-              Créez votre club en moins de 10 minutes. Pas de carte bancaire exigée. Paiement Orange Money et Wave acceptés.
-            </p>
-            <Link href="/register" className="btn-primary-glow" style={{
-              padding: '1.1rem 2.75rem', borderRadius: '12px', fontSize: '1.15rem', textDecoration: 'none',
-              display: 'inline-flex', alignItems: 'center', gap: '0.6rem',
-              background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)'
-            }}>
-              Démarrer mon essai gratuit (14 jours) <ArrowRight size={20} />
-            </Link>
-          </div>
-        </section>
-
-        {/* ── Footer ──────────────────────────────────────────────────────── */}
-        <footer style={{
-          borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-          background: '#060910',
-          padding: '4rem 2rem 2.5rem',
-        }}>
-          <div style={{
-            maxWidth: '1240px', margin: '0 auto', display: 'flex', justifyContent: 'space-between',
-            alignItems: 'center', flexWrap: 'wrap', gap: '2rem'
-          }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <div style={{
-                background: 'linear-gradient(135deg, #10b981, #f59e0b)',
-                width: '32px', height: '32px', borderRadius: '8px',
-                display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff'
-              }}>
-                <Dumbbell size={18} />
+        {/* ── Midnight-Teal Footer ────────────────────────────────────────── */}
+        <footer className="bg-[#052026] text-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-14 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+            <div>
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-white/10 flex items-center justify-center">
+                  <Dumbbell size={17} className="text-[#E91E78]" strokeWidth={2.5} />
+                </div>
+                <span className="font-display font-extrabold text-xl">
+                  GYME<span className="text-[#E91E78]">FIT</span>
+                </span>
               </div>
-              <span style={{ fontSize: '1.2rem', fontWeight: 800, color: '#fff' }}>
-                Gyme<span style={{ color: '#10b981' }}>.</span>
-              </span>
-              <span style={{ fontSize: '0.8rem', color: '#94a3b8', marginLeft: '0.5rem' }}>
-                Édition Mali 🇲🇱
-              </span>
+              <p className="mt-2 text-sm text-white/70 max-w-md">
+                Logiciel simple et complet pour les salles de sport au Mali et dans le Sahel.
+              </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '2rem', fontSize: '0.875rem', color: '#94a3b8' }}>
-              <Link href="/login" style={{ color: '#cbd5e1', textDecoration: 'none' }}>Connexion</Link>
-              <Link href="/register" style={{ color: '#cbd5e1', textDecoration: 'none' }}>Inscription</Link>
-              <Link href="/legal" style={{ color: '#cbd5e1', textDecoration: 'none' }}>Mentions légales & Confidentialité</Link>
-            </div>
-
-            <div style={{ fontSize: '0.825rem', color: '#64748b' }}>
-              © {new Date().getFullYear()} Gyme SAAS Mali. Développé pour les professionnels du fitness en Afrique de l'Ouest.
+            <div className="flex flex-wrap items-center gap-6 text-sm text-white/80">
+              <span className="inline-flex items-center gap-1.5 text-[#4AD99D] font-semibold">
+                <ShieldCheck size={16} /> Hébergé sur VPS OVH
+              </span>
+              <Link href="/legal" className="hover:text-white">Mentions légales</Link>
+              <Link href="/login" className="hover:text-white">Connexion</Link>
+              <Link href="/register" className="text-[#E91E78] font-bold hover:underline">
+                Créer un compte
+              </Link>
             </div>
           </div>
         </footer>
-
       </div>
     </>
   );

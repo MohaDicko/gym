@@ -1,4 +1,4 @@
-// src/pages/dashboard/bookings.tsx
+﻿// src/pages/dashboard/bookings.tsx
 import { useEffect, useState } from 'react';
 import Head from 'next/head';
 import { 
@@ -130,11 +130,11 @@ export default function BookingsPage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.15)',
+                  background: '#FDF2F7',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#818cf8',
+                  color: '#E91E78',
                 }}>
                   <Ticket size={18} />
                 </div>
@@ -154,8 +154,8 @@ export default function BookingsPage() {
                 display: 'flex',
                 alignItems: 'center',
                 gap: '0.45rem',
-                background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                boxShadow: '0 4px 14px rgba(79, 70, 229, 0.35)',
+                background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
+                boxShadow: '0 4px 14px rgba(233, 30, 120, 0.25)',
               }}
             >
               <Plus size={16} />
@@ -166,14 +166,14 @@ export default function BookingsPage() {
           {loading ? (
             <LoadingSpinner />
           ) : bookings.length === 0 ? (
-            <div className="empty-state" style={{ background: 'rgba(15, 23, 42, 0.4)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-                <Ticket size={24} color="#64748b" />
+            <div className="empty-state" style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E4E9EC' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#E4E9EC', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                <Ticket size={24} color="#7A8B90" />
               </div>
-              <p className="empty-state-text" style={{ color: '#cbd5e1', fontWeight: 600 }}>
+              <p className="empty-state-text" style={{ color: '#4B5E64', fontWeight: 600 }}>
                 Aucune réservation enregistrée.
               </p>
-              <p style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '0.25rem' }}>
+              <p style={{ color: '#7A8B90', fontSize: '0.85rem', marginTop: '0.25rem' }}>
                 Les réservations faites par vos adhérents ou créées manuellement apparaîtront ici.
               </p>
             </div>
@@ -194,8 +194,8 @@ export default function BookingsPage() {
                       flexDirection: 'column', 
                       justifyContent: 'space-between',
                       gap: '1rem',
-                      background: 'rgba(15, 23, 42, 0.65)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
+                      background: '#FFFFFF',
+                      border: '1px solid #E4E9EC',
                       borderRadius: '16px',
                       padding: '1.4rem',
                       boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
@@ -204,12 +204,12 @@ export default function BookingsPage() {
                     <div>
                       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.5rem', marginBottom: '0.85rem' }}>
                         <div>
-                          <h2 style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1.05rem', letterSpacing: '-0.01em' }}>
+                          <h2 style={{ fontWeight: 700, color: '#052026', fontSize: '1.05rem', letterSpacing: '-0.01em' }}>
                             {b.class?.name ?? 'Séance collective'}
                           </h2>
                           <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.25rem' }}>
-                            <User size={13} color="#818cf8" />
-                            <span style={{ color: '#cbd5e1', fontSize: '0.825rem' }}>{memberName}</span>
+                            <User size={13} color="#E91E78" />
+                            <span style={{ color: '#4B5E64', fontSize: '0.825rem' }}>{memberName}</span>
                           </div>
                         </div>
                         <span className={`badge ${isConfirmed ? 'badge-success' : 'badge-danger'}`}>
@@ -226,9 +226,9 @@ export default function BookingsPage() {
                           borderRadius: '8px',
                           padding: '0.5rem 0.75rem',
                           fontSize: '0.825rem',
-                          color: '#cbd5e1',
+                          color: '#4B5E64',
                         }}>
-                          <Calendar size={14} color="#818cf8" />
+                          <Calendar size={14} color="#E91E78" />
                           <span>{fmtDate(b.class.schedule)}</span>
                         </div>
                       )}
@@ -239,9 +239,9 @@ export default function BookingsPage() {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       paddingTop: '0.85rem',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderTop: '1px solid #E4E9EC',
                     }}>
-                      <span style={{ fontSize: '0.725rem', color: '#64748b' }}>
+                      <span style={{ fontSize: '0.725rem', color: '#7A8B90' }}>
                         Enregistrée le {new Date(b.createdAt).toLocaleDateString('fr-FR')}
                       </span>
                       <div style={{ display: 'flex', gap: '0.45rem' }}>
@@ -289,7 +289,7 @@ export default function BookingsPage() {
             border: '1px solid rgba(239,68,68,0.3)',
             borderRadius: '10px',
             padding: '0.65rem 0.9rem',
-            color: '#fca5a5',
+            color: '#B91C1C',
             fontSize: '0.85rem',
             marginBottom: '1rem',
             display: 'flex',
@@ -344,7 +344,7 @@ export default function BookingsPage() {
               onClick={handleSave} 
               disabled={saving || !form.classId || !form.userId}
               style={{
-                background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
               }}
             >
               {saving ? 'Enregistrement...' : 'Confirmer la place'}

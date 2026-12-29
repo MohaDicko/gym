@@ -1,34 +1,60 @@
-// src/components/Header.tsx
+// src/components/Header.tsx — Crisp White Daylight Navigation (LegitFit-inspired) + ⌘K Search
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useContext, useState } from 'react';
-import { 
-  Dumbbell, 
-  LayoutDashboard, 
-  Calendar, 
-  Building2, 
-  Layers, 
-  Users, 
-  Ticket, 
-  Settings, 
-  LogOut, 
-  ChevronDown 
+import { useContext, useEffect, useState } from 'react';
+import {
+  Dumbbell,
+  LayoutDashboard,
+  Calendar,
+  Building2,
+  Layers,
+  Users,
+  Ticket,
+  Settings,
+  LogOut,
+  ChevronDown,
+  Search,
+  Command,
+  ArrowRight,
+  X,
 } from 'lucide-react';
 import { AuthContext } from '../pages/_app';
 
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Tableau de bord', icon: LayoutDashboard, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
-  { href: '/dashboard/calendar', label: 'Planning', icon: Calendar, roles: ['MEMBER'] },
-  { href: '/dashboard/gyms', label: 'Salles & Clubs', icon: Building2, roles: ['ADMIN', 'MANAGER'] },
-  { href: '/dashboard/classes', label: 'Cours & Séances', icon: Layers, roles: ['ADMIN', 'MANAGER'] },
-  { href: '/dashboard/memberships', label: 'Adhérents & Abonnements', icon: Users, roles: ['ADMIN', 'MANAGER'] },
-  { href: '/dashboard/bookings', label: 'Réservations', icon: Ticket, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
+  { href: '/dashboard', label: 'Accueil', group: 'Tableau de bord', icon: LayoutDashboard, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
+  { href: '/dashboard/calendar', label: 'Planning', group: 'Mon espace', icon: Calendar, roles: ['MEMBER'] },
+  { href: '/dashboard/gyms', label: 'Mes Salles', group: 'Gestion', icon: Building2, roles: ['ADMIN', 'MANAGER'] },
+  { href: '/dashboard/classes', label: 'Cours', group: 'Gestion', icon: Layers, roles: ['ADMIN', 'MANAGER'] },
+  { href: '/dashboard/memberships', label: 'Membres & Paiements', group: 'Gestion', icon: Users, roles: ['ADMIN', 'MANAGER'] },
+  { href: '/dashboard/bookings', label: 'Réservations', group: 'Gestion', icon: Ticket, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
 ];
 
 export default function Header() {
   const { user, logout } = useContext(AuthContext);
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [cmdQuery, setCmdQuery] = useState('');
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((prev) => !prev);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  const visibleNav = NAV_ITEMS.filter((item) => !user || item.roles.includes(user.role));
+  const filteredCmd = visibleNav.filter((item) =>
+    item.label.toLowerCase().includes(cmdQuery.toLowerCase()) ||
+    item.group.toLowerCase().includes(cmdQuery.toLowerCase())
+  );
 
   const initials = user
     ? (user.firstName?.[0] ?? user.email[0]).toUpperCase()
@@ -39,255 +65,184 @@ export default function Header() {
     : user?.email ?? 'Utilisateur';
 
   return (
-    <header style={{
-      background: 'rgba(11, 15, 25, 0.88)',
-      backdropFilter: 'blur(20px)',
-      WebkitBackdropFilter: 'blur(20px)',
-      borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-      position: 'sticky',
-      top: 0,
-      zIndex: 50,
-    }}>
-      <div style={{
-        maxWidth: '1280px',
-        margin: '0 auto',
-        padding: '0 1.5rem',
-        height: '64px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        gap: '1.5rem',
-      }}>
-        {/* Brand Logo */}
-        <Link href="/dashboard" style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.65rem',
-          flexShrink: 0,
-          textDecoration: 'none',
-        }}>
-          <div style={{
-            width: '34px',
-            height: '34px',
-            borderRadius: '9px',
-            background: 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 4px 12px rgba(79, 70, 229, 0.35)',
-          }}>
-            <Dumbbell size={18} color="#ffffff" />
-          </div>
-          <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.35rem' }}>
-            <span style={{
-              fontFamily: "'Plus Jakarta Sans', sans-serif",
-              fontWeight: 800,
-              fontSize: '1.2rem',
-              color: '#ffffff',
-              letterSpacing: '-0.02em',
-            }}>
-              GYME
-            </span>
-            <span style={{
-              fontSize: '0.65rem',
-              fontWeight: 700,
-              color: '#34d399',
-              background: 'rgba(16, 185, 129, 0.15)',
-              padding: '0.1rem 0.35rem',
-              borderRadius: '4px',
-              border: '1px solid rgba(16, 185, 129, 0.25)',
-            }}>
-              ML
-            </span>
-          </div>
-        </Link>
+    <>
+      <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E4E9EC]">
+        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 h-[64px] flex items-center justify-between gap-4">
+          {/* Left: Brand & Clean Nav */}
+          <div className="flex items-center gap-5 shrink-0">
+            <Link href="/dashboard" className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-lg bg-[#052026] flex items-center justify-center">
+                <Dumbbell size={17} className="text-[#E91E78]" strokeWidth={2.5} />
+              </div>
+              <span className="font-display font-extrabold text-lg tracking-tight text-[#052026]">
+                GYME<span className="text-[#E91E78]">FIT</span>
+              </span>
+            </Link>
 
-        {/* Navigation */}
-        <nav style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '0.35rem',
-          flex: 1,
-          overflowX: 'auto',
-          scrollbarWidth: 'none',
-        }}>
-          {NAV_ITEMS.filter(item => !user || item.roles.includes(user.role)).map(item => {
+            <span className="hidden lg:block h-5 w-px bg-[#E4E9EC]" />
+
+            <nav className="hidden md:flex items-center gap-1">
+              {visibleNav.map((item) => {
+                const Icon = item.icon;
+                const isActive = router.pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-[13px] font-bold transition-colors whitespace-nowrap ${
+                      isActive
+                        ? 'bg-[#FDF2F7] text-[#E91E78]'
+                        : 'text-[#4B5E64] hover:text-[#052026] hover:bg-[#F6F8F9]'
+                    }`}
+                  >
+                    <Icon size={14} className={isActive ? 'text-[#E91E78]' : 'text-[#7A8B90]'} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Right: Search + Account */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="hidden sm:inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#F6F8F9] border border-[#E4E9EC] hover:border-[#CBD5DC] text-xs font-semibold text-[#4B5E64] transition-colors cursor-pointer"
+            >
+              <Search size={13} />
+              <span>Rechercher…</span>
+              <kbd className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-white border border-[#E4E9EC] font-mono text-[10px] text-[#7A8B90]">
+                <Command size={10} />K
+              </kbd>
+            </button>
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((o) => !o)}
+                className="flex items-center gap-2 bg-white border border-[#E4E9EC] hover:border-[#052026] rounded-full px-2.5 py-1.5 transition-colors cursor-pointer"
+              >
+                <div className="w-6 h-6 rounded-full bg-[#052026] text-white font-bold text-xs flex items-center justify-center">
+                  {initials}
+                </div>
+                <span className="hidden sm:inline text-xs font-bold text-[#052026] max-w-[110px] truncate">
+                  {displayName}
+                </span>
+                <ChevronDown size={13} className="text-[#7A8B90]" />
+              </button>
+
+              {menuOpen && (
+                <>
+                  <div className="fixed inset-0 z-10" onClick={() => setMenuOpen(false)} />
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-white border border-[#E4E9EC] shadow-[0_16px_40px_rgba(5,32,38,0.14)] p-1.5 z-20">
+                    <div className="px-3 py-2">
+                      <div className="text-xs font-bold text-[#052026] truncate">{displayName}</div>
+                      <div className="text-[11px] text-[#4B5E64] truncate">{user?.email}</div>
+                      <span className="badge badge-info mt-1.5">
+                        {user?.role === 'ADMIN' ? 'Administrateur' : user?.role === 'MANAGER' ? 'Manager' : 'Adhérent'}
+                      </span>
+                    </div>
+                    <div className="my-1 border-t border-[#E4E9EC]" />
+                    <Link
+                      href="/dashboard/settings"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#052026] hover:bg-[#F6F8F9] transition-colors"
+                    >
+                      <Settings size={14} className="text-[#7A8B90]" />
+                      Paramètres du compte
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => { setMenuOpen(false); logout(); }}
+                      className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer text-left"
+                    >
+                      <LogOut size={14} />
+                      Se déconnecter
+                    </button>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Mobile horizontal nav */}
+        <div className="flex md:hidden items-center gap-1 px-4 pb-2 overflow-x-auto border-t border-[#F1F5F7] pt-2">
+          {visibleNav.map((item) => {
             const Icon = item.icon;
             const isActive = router.pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  padding: '0.45rem 0.75rem',
-                  borderRadius: '8px',
-                  fontSize: '0.85rem',
-                  fontWeight: isActive ? 600 : 500,
-                  color: isActive ? '#ffffff' : '#94a3b8',
-                  background: isActive ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                  border: isActive ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid transparent',
-                  whiteSpace: 'nowrap',
-                  transition: 'all 0.15s ease',
-                  textDecoration: 'none',
-                }}
-                onMouseEnter={e => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = '#f1f5f9';
-                    e.currentTarget.style.background = 'rgba(255, 255, 255, 0.05)';
-                  }
-                }}
-                onMouseLeave={e => {
-                  if (!isActive) {
-                    e.currentTarget.style.color = '#94a3b8';
-                    e.currentTarget.style.background = 'transparent';
-                  }
-                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${
+                  isActive ? 'bg-[#FDF2F7] text-[#E91E78]' : 'text-[#4B5E64]'
+                }`}
               >
-                <Icon size={16} color={isActive ? '#818cf8' : '#94a3b8'} />
+                <Icon size={13} />
                 <span>{item.label}</span>
               </Link>
             );
           })}
-        </nav>
-
-        {/* User Account Menu */}
-        <div style={{ position: 'relative', flexShrink: 0 }}>
-          <button
-            onClick={() => setMenuOpen(o => !o)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '0.55rem',
-              background: 'rgba(15, 23, 42, 0.7)',
-              border: '1px solid rgba(255, 255, 255, 0.1)',
-              borderRadius: '9999px',
-              padding: '0.3rem 0.75rem 0.3rem 0.35rem',
-              cursor: 'pointer',
-              transition: 'border-color 0.2s ease',
-            }}
-            onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(99, 102, 241, 0.5)')}
-            onMouseLeave={e => (e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)')}
-          >
-            <div style={{
-              width: '1.85rem',
-              height: '1.85rem',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #4f46e5, #06b6d4)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontWeight: 700,
-              fontSize: '0.75rem',
-              color: '#fff',
-              flexShrink: 0,
-            }}>
-              {initials}
-            </div>
-            <span style={{
-              fontSize: '0.85rem',
-              fontWeight: 500,
-              color: '#e2e8f0',
-              maxWidth: '120px',
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-            }}>
-              {displayName}
-            </span>
-            <ChevronDown size={14} color="#94a3b8" />
-          </button>
-
-          {menuOpen && (
-            <>
-              {/* Backdrop */}
-              <div style={{ position: 'fixed', inset: 0, zIndex: 10 }} onClick={() => setMenuOpen(false)} />
-              
-              {/* Dropdown Menu */}
-              <div style={{
-                position: 'absolute',
-                top: 'calc(100% + 0.5rem)',
-                right: 0,
-                background: '#0f172a',
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-                borderRadius: '14px',
-                padding: '0.5rem',
-                minWidth: '220px',
-                boxShadow: '0 20px 40px rgba(0, 0, 0, 0.6)',
-                zIndex: 20,
-              }}>
-                <div style={{ padding: '0.65rem 0.75rem', marginBottom: '0.25rem' }}>
-                  <div style={{ fontSize: '0.875rem', fontWeight: 600, color: '#f8fafc' }}>{displayName}</div>
-                  <div style={{ fontSize: '0.75rem', color: '#94a3b8', wordBreak: 'break-all' }}>{user?.email}</div>
-                  <span className="badge badge-info" style={{ marginTop: '0.45rem' }}>
-                    {user?.role === 'ADMIN' ? 'Administrateur' : user?.role === 'MANAGER' ? 'Manager Club' : 'Adhérent'}
-                  </span>
-                </div>
-                <hr style={{ border: 'none', borderTop: '1px solid rgba(255, 255, 255, 0.08)', margin: '0.25rem 0' }} />
-                
-                <Link href="/dashboard/settings" style={{ textDecoration: 'none' }} onClick={() => setMenuOpen(false)}>
-                  <button
-                    style={{
-                      width: '100%',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '0.55rem',
-                      padding: '0.55rem 0.75rem',
-                      background: 'none',
-                      border: 'none',
-                      color: '#cbd5e1',
-                      cursor: 'pointer',
-                      borderRadius: '8px',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                      transition: 'all 0.15s ease',
-                      textAlign: 'left',
-                    }}
-                    onMouseEnter={e => {
-                      e.currentTarget.style.background = 'rgba(255, 255, 255, 0.06)';
-                      e.currentTarget.style.color = '#ffffff';
-                    }}
-                    onMouseLeave={e => {
-                      e.currentTarget.style.background = 'none';
-                      e.currentTarget.style.color = '#cbd5e1';
-                    }}
-                  >
-                    <Settings size={15} />
-                    <span>Paramètres du compte</span>
-                  </button>
-                </Link>
-
-                <button
-                  onClick={() => { setMenuOpen(false); logout(); }}
-                  style={{
-                    width: '100%',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.55rem',
-                    padding: '0.55rem 0.75rem',
-                    background: 'none',
-                    border: 'none',
-                    color: '#f87171',
-                    cursor: 'pointer',
-                    borderRadius: '8px',
-                    fontSize: '0.85rem',
-                    fontWeight: 500,
-                    transition: 'all 0.15s ease',
-                    textAlign: 'left',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.background = 'rgba(239, 68, 68, 0.12)')}
-                  onMouseLeave={e => (e.currentTarget.style.background = 'none')}
-                >
-                  <LogOut size={15} />
-                  <span>Se déconnecter</span>
-                </button>
-              </div>
-            </>
-          )}
         </div>
-      </div>
-    </header>
+      </header>
+
+      {/* ⌘K Quick Search Modal */}
+      {cmdOpen && (
+        <div className="fixed inset-0 z-[100] bg-[#052026]/45 backdrop-blur-sm flex items-start justify-center pt-[14vh] px-4">
+          <div className="fixed inset-0" onClick={() => setCmdOpen(false)} />
+          <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white border border-[#E4E9EC] shadow-[0_24px_64px_rgba(5,32,38,0.2)] overflow-hidden">
+            <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E4E9EC]">
+              <Search size={16} className="text-[#7A8B90]" />
+              <input
+                autoFocus
+                type="text"
+                value={cmdQuery}
+                onChange={(e) => setCmdQuery(e.target.value)}
+                placeholder="Où voulez-vous aller ? (Salles, Cours, Membres…)"
+                className="flex-1 bg-transparent border-none outline-none text-sm font-medium text-[#052026] placeholder:text-[#7A8B90]"
+              />
+              <button
+                type="button"
+                onClick={() => setCmdOpen(false)}
+                className="text-[#7A8B90] hover:text-[#052026] cursor-pointer"
+                aria-label="Fermer"
+              >
+                <X size={15} />
+              </button>
+            </div>
+            <div className="p-2 max-h-72 overflow-y-auto">
+              {filteredCmd.length === 0 ? (
+                <div className="py-8 text-center text-xs text-[#7A8B90]">Aucun résultat.</div>
+              ) : (
+                filteredCmd.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <button
+                      key={item.href}
+                      type="button"
+                      onClick={() => {
+                        setCmdOpen(false);
+                        setCmdQuery('');
+                        router.push(item.href);
+                      }}
+                      className="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm text-[#052026] hover:bg-[#F6F8F9] transition-colors cursor-pointer"
+                    >
+                      <span className="flex items-center gap-3">
+                        <Icon size={15} className="text-[#E91E78]" />
+                        <span className="font-bold">{item.label}</span>
+                        <span className="text-xs text-[#7A8B90]">{item.group}</span>
+                      </span>
+                      <ArrowRight size={14} className="text-[#7A8B90]" />
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 }

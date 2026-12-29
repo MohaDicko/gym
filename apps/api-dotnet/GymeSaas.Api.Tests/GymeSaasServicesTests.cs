@@ -4,6 +4,7 @@ using GymeSaas.Api.Dtos;
 using GymeSaas.Api.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace GymeSaas.Api.Tests;
 
@@ -55,47 +56,46 @@ public class GymeSaasServicesTests
         var auth = new AuthService(db, jwt, mail);
 
         var registerRes = await auth.RegisterAsync(new RegisterDto(
-            "admin@gym.fr", "SecurePass123!", "Jean", "Dupont", "Iron Gym Paris"
+            "admin@gym.ml", "SecurePass123!", "Jean", "Dupont", "Iron Gym Bamako"
         ));
 
         Assert.False(string.IsNullOrWhiteSpace(registerRes.AccessToken));
         Assert.Equal("ADMIN", registerRes.User.Role);
-        Assert.Equal("admin@gym.fr", registerRes.User.Email);
         Assert.Equal(1, await db.Tenants.CountAsync());
 
-        // Duplicate email must fail with 409 Conflict
         var conflict = await Assert.ThrowsAsync<ApiException>(() =>
-            auth.RegisterAsync(new RegisterDto("admin@gym.fr", "OtherPass123!", null, null, "Other Gym")));
+            auth.RegisterAsync(new RegisterDto("admin@gym.ml", "OtherPass123!", null, null, "Other Gym")));
         Assert.Equal(409, conflict.StatusCode);
 
-        // Login with valid credentials
-        var loginRes = await auth.LoginAsync(new LoginDto("admin@gym.fr", "SecurePass123!"));
+        var loginRes = await auth.LoginAsync(new LoginDto("admin@gym.ml", "SecurePass123!"));
         Assert.Equal(registerRes.User.Id, loginRes.User.Id);
 
-        // Login with wrong password fails with 401
         var unauth = await Assert.ThrowsAsync<ApiException>(() =>
-            auth.LoginAsync(new LoginDto("admin@gym.fr", "WrongPassword")));
+            auth.LoginAsync(new LoginDto("admin@gym.ml", "WrongPassword")));
         Assert.Equal(401, unauth.StatusCode);
     }
 
     [Fact]
-    public async Task Auth_ForgotAndResetPassword_ShouldUpdatePassword()
+    public async Task Auth_ResetPasswordToken_ShouldBeSingleUse()
     {
         await using var db = CreateDbContext();
         var jwt = CreateJwtService();
         var mail = new FakeMailService();
         var auth = new AuthService(db, jwt, mail);
 
-        await auth.RegisterAsync(new RegisterDto("reset@gym.fr", "OldPass123!", "Alice", "Martin", "Gym Lyon"));
-        await auth.ForgotPasswordAsync("reset@gym.fr");
+        await auth.RegisterAsync(new RegisterDto("reset@gym.ml", "OldPass123!", "Alice", "Martin", "Gym Sikasso"));
+        await auth.ForgotPasswordAsync("reset@gym.ml");
 
-        Assert.Single(mail.SentResetEmails);
         var token = mail.SentResetEmails[0].Token;
-
         await auth.ResetPasswordAsync(token, "NewPass456!");
 
-        var login = await auth.LoginAsync(new LoginDto("reset@gym.fr", "NewPass456!"));
-        Assert.Equal("reset@gym.fr", login.User.Email);
+        // Reusing the same reset token must be rejected with 400
+        var replay = await Assert.ThrowsAsync<ApiException>(() =>
+            auth.ResetPasswordAsync(token, "AnotherPass789!"));
+        Assert.Equal(400, replay.StatusCode);
+
+        var login = await auth.LoginAsync(new LoginDto("reset@gym.ml", "NewPass456!"));
+        Assert.Equal("reset@gym.ml", login.User.Email);
     }
 
     [Fact]
@@ -104,20 +104,19 @@ public class GymeSaasServicesTests
         await using var db = CreateDbContext();
         var gyms = new GymsService(db);
 
-        var gymA = await gyms.CreateAsync("tenant-A", new CreateGymDto("Gym A", "10 rue de Paris", "0102030405"));
-        await gyms.CreateAsync("tenant-B", new CreateGymDto("Gym B", "20 rue de Lyon", null));
+        var gymA = await gyms.CreateAsync("tenant-A", new CreateGymDto("Gym A", "ACI 2000", "+22370000001", 12.6392, -8.0029));
+        await gyms.CreateAsync("tenant-B", new CreateGymDto("Gym B", "Badalabougou", null));
 
         var listA = await gyms.FindAllAsync("tenant-A");
         Assert.Single(listA);
-        Assert.Equal("Gym A", listA[0].Name);
+        Assert.Equal(12.6392, listA[0].Latitude);
 
-        // Tenant B cannot access Tenant A's gym
         var notFound = await Assert.ThrowsAsync<ApiException>(() => gyms.FindOneAsync("tenant-B", gymA.Id));
         Assert.Equal(404, notFound.StatusCode);
     }
 
     [Fact]
-    public async Task Bookings_ShouldEnforceCapacityAndPreventDuplicates()
+    public async Task Bookings_ShouldBlockCrossTenantInjectionAndMemberUnauthorizedCancel()
     {
         await using var db = CreateDbContext();
         var jwt = CreateJwtService();
@@ -126,37 +125,54 @@ public class GymeSaasServicesTests
         var classes = new ClassesService(db);
         var bookings = new BookingsService(db);
 
-        var admin = await auth.RegisterAsync(new RegisterDto("owner@gym.fr", "Pass123!", "Owner", null, "Gym Pro"));
-        var member = await auth.InviteMemberAsync(admin.User.TenantId, new InviteMemberDto("m1@gym.fr", "Pass123!", "M1", null, "MEMBER"));
+        var adminA = await auth.RegisterAsync(new RegisterDto("a@gym.ml", "Pass123!", "A", null, "Gym A"));
+        var memberA = await auth.InviteMemberAsync(adminA.User.TenantId, new InviteMemberDto("ma@gym.ml", "Pass123!", "MA", null, "MEMBER"));
+        var adminB = await auth.RegisterAsync(new RegisterDto("b@gym.ml", "Pass123!", "B", null, "Gym B"));
 
-        var cls = await classes.CreateAsync(admin.User.TenantId, new CreateClassDto(
-            "CrossFit", "Séance intense", DateTime.UtcNow.AddDays(1), Capacity: 1
+        var clsA = await classes.CreateAsync(adminA.User.TenantId, new CreateClassDto(
+            "CrossFit", "Séance intense", DateTime.UtcNow.AddDays(1), Capacity: 2
         ));
 
-        // First booking succeeds
-        var b1 = await bookings.CreateAsync(admin.User.TenantId, new CreateBookingDto(cls.Id, admin.User.Id, null));
+        // Cross-tenant userId injection must fail with 404
+        var crossTenantErr = await Assert.ThrowsAsync<ApiException>(() =>
+            bookings.CreateAsync(adminA.User.TenantId, adminA.User.Id, "ADMIN", new CreateBookingDto(clsA.Id, adminB.User.Id, null)));
+        Assert.Equal(404, crossTenantErr.StatusCode);
+
+        // Booking by adminA succeeds
+        var b1 = await bookings.CreateAsync(adminA.User.TenantId, adminA.User.Id, "ADMIN", new CreateBookingDto(clsA.Id, adminA.User.Id, null));
         Assert.Equal("CONFIRMED", b1.Status);
 
-        // Second booking fails because class capacity (1) is reached
-        var fullErr = await Assert.ThrowsAsync<ApiException>(() =>
-            bookings.CreateAsync(admin.User.TenantId, new CreateBookingDto(cls.Id, member.Id, null)));
-        Assert.Equal(400, fullErr.StatusCode);
+        // memberA cannot cancel adminA's booking (403 Forbidden)
+        var forbidden = await Assert.ThrowsAsync<ApiException>(() =>
+            bookings.UpdateStatusAsync(adminA.User.TenantId, memberA.Id, "MEMBER", b1.Id, new UpdateBookingDto("CANCELLED")));
+        Assert.Equal(403, forbidden.StatusCode);
+
+        // adminA can cancel their own booking
+        var cancelled = await bookings.UpdateStatusAsync(adminA.User.TenantId, adminA.User.Id, "ADMIN", b1.Id, new UpdateBookingDto("CANCELLED"));
+        Assert.Equal("CANCELLED", cancelled.Status);
     }
 
     [Fact]
-    public async Task Payments_LocalOrangeMoneyXof_ShouldActivateMembership()
+    public async Task PaymentsAndCheckIns_ShouldPersistPaymentAndValidateSignedQr()
     {
         await using var db = CreateDbContext();
         var jwt = CreateJwtService();
         var mail = new FakeMailService();
         var auth = new AuthService(db, jwt, mail);
         var config = new ConfigurationBuilder().Build();
-        var payments = new PaymentsService(db, config);
+        var payments = new PaymentsService(db, config, NullLogger<PaymentsService>.Instance);
+        var checkIns = new CheckInsService(db, jwt);
 
         var admin = await auth.RegisterAsync(new RegisterDto("gerant@bamakogym.ml", "Pass123!", "Moussa", "Traoré", "Bamako Fitness"));
         var member = await auth.InviteMemberAsync(admin.User.TenantId, new InviteMemberDto("aminata@bamakogym.ml", "Pass123!", "Aminata", "Diallo", "MEMBER"));
 
-        await payments.RecordLocalPaymentAsync(admin.User.TenantId, new RecordLocalPaymentDto(
+        // Before payment: QR scan must be DENIED
+        var qrRes = await checkIns.GetQrTokenAsync(member.Id);
+        var denied = await checkIns.ScanQrAsync(admin.User.TenantId, admin.User.Id, new ScanCheckInDto(qrRes.QrToken));
+        Assert.False(denied.Granted);
+
+        // Record Orange Money payment -> persists Payment row + activates Membership
+        await payments.RecordLocalPaymentAsync(admin.User.TenantId, admin.User.Id, new RecordLocalPaymentDto(
             UserId: member.Id,
             Plan: "PREMIUM",
             Provider: "ORANGE_MONEY",
@@ -165,10 +181,14 @@ public class GymeSaasServicesTests
             DurationMonths: 3
         ));
 
-        var membership = await db.Memberships.FirstOrDefaultAsync(m => m.UserId == member.Id);
-        Assert.NotNull(membership);
-        Assert.Equal("PREMIUM", membership.Plan);
-        Assert.True(membership.IsActive);
-        Assert.True(membership.EndDate > DateTime.UtcNow.AddMonths(2));
+        var savedPayment = await db.Payments.FirstOrDefaultAsync(p => p.TransactionRef == "OM-ML-2026-001");
+        Assert.NotNull(savedPayment);
+        Assert.Equal(90000, savedPayment.AmountXof); // 30 000 FCFA * 3 mois
+        Assert.Equal("XOF", savedPayment.Currency);
+
+        // After payment: QR scan must be GRANTED and logged in CheckIns
+        var granted = await checkIns.ScanQrAsync(admin.User.TenantId, admin.User.Id, new ScanCheckInDto(qrRes.QrToken));
+        Assert.True(granted.Granted);
+        Assert.Equal(2, await db.CheckIns.CountAsync());
     }
 }

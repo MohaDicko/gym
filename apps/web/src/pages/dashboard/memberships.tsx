@@ -37,9 +37,9 @@ interface Membership {
 
 const EMPTY_FORM = { userId: '', plan: 'PREMIUM', startDate: '', endDate: '', paymentMethod: 'CASH', notes: '' };
 const PLANS = [
-  { id: 'BASIC', name: 'Starter Club', price: '19 000 FCFA' },
-  { id: 'PREMIUM', name: 'Pro Bamako', price: '39 000 FCFA' },
-  { id: 'VIP', name: 'Club VIP', price: '69 000 FCFA' },
+  { id: 'BASIC', name: 'Essentiel', price: '15 000 FCFA' },
+  { id: 'PREMIUM', name: 'Club Pro', price: '30 000 FCFA' },
+  { id: 'VIP', name: 'VIP', price: '50 000 FCFA' },
 ];
 
 const PLAN_COLORS: Record<string, string> = {
@@ -137,17 +137,29 @@ export default function MembershipsPage() {
         setMemberships(prev => prev.map(m => m.id === updated.id ? updated : m));
         toast.success('Abonnement actualisé avec succès');
       } else {
-        const created = await api<Membership>('/memberships', { 
-          method: 'POST', 
+        const startD = form.startDate ? new Date(form.startDate) : new Date();
+        const endD = form.endDate ? new Date(form.endDate) : new Date(Date.now() + 30 * 86400000);
+        const months = Math.max(1, Math.round((endD.getTime() - startD.getTime()) / (30 * 86400000)));
+        const providerMap: Record<string, string> = {
+          CASH: 'CASH',
+          ORANGE_MONEY: 'ORANGE_MONEY',
+          WAVE: 'WAVE',
+          MOOV: 'MOOV_MONEY',
+          MOOV_MONEY: 'MOOV_MONEY',
+          SAMA_MONEY: 'SAMA_MONEY',
+        };
+        const res = await api<{ membership: Membership; transactionRef: string; amount: number }>('/payments/local-payment', {
+          method: 'POST',
           body: JSON.stringify({
             userId: form.userId,
             plan: form.plan,
-            startDate: form.startDate,
-            endDate: form.endDate,
-          }), 
+            provider: providerMap[form.paymentMethod] || 'CASH',
+            durationMonths: months,
+          }),
         });
-        setMemberships(prev => [...prev, created]);
-        toast.success('Nouvel abonnement enregistré en caisse !');
+        const fresh = await api<Membership[]>('/memberships');
+        setMemberships(fresh);
+        toast.success(`Paiement enregistré (${res.amount.toLocaleString('fr-FR')} FCFA · Réf. ${res.transactionRef})`);
       }
       setShowModal(false);
     } catch (e: any) {
@@ -242,11 +254,11 @@ export default function MembershipsPage() {
                   width: '32px',
                   height: '32px',
                   borderRadius: '8px',
-                  background: 'rgba(99, 102, 241, 0.15)',
+                  background: '#FDF2F7',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  color: '#818cf8',
+                  color: '#E91E78',
                 }}>
                   <Users size={18} />
                 </div>
@@ -277,8 +289,8 @@ export default function MembershipsPage() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '0.45rem',
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                  boxShadow: '0 4px 14px rgba(79, 70, 229, 0.35)',
+                  background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
+                  boxShadow: '0 4px 14px rgba(233, 30, 120, 0.25)',
                 }}
               >
                 <Plus size={16} />
@@ -292,8 +304,8 @@ export default function MembershipsPage() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            background: 'rgba(15, 23, 42, 0.6)',
-            border: '1px solid rgba(255, 255, 255, 0.08)',
+            background: '#FFFFFF',
+            border: '1px solid #E4E9EC',
             borderRadius: '12px',
             padding: '0.75rem 1rem',
             marginBottom: '1.75rem',
@@ -313,12 +325,12 @@ export default function MembershipsPage() {
                 style={{ height: '38px', fontSize: '0.875rem' }}
               />
             </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#94a3b8', fontSize: '0.825rem' }}>
-              <span>Total : <strong style={{ color: '#f8fafc' }}>{memberships.length}</strong> abonnements</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', color: '#4B5E64', fontSize: '0.825rem' }}>
+              <span>Total : <strong style={{ color: '#052026' }}>{memberships.length}</strong> abonnements</span>
               <span>•</span>
-              <span style={{ color: '#34d399' }}>Actifs : <strong>{memberships.filter(m => !isExpired(m.endDate)).length}</strong></span>
+              <span style={{ color: '#16A36E' }}>Actifs : <strong>{memberships.filter(m => !isExpired(m.endDate)).length}</strong></span>
               <span>•</span>
-              <span style={{ color: '#f87171' }}>Expirés : <strong>{memberships.filter(m => isExpired(m.endDate)).length}</strong></span>
+              <span style={{ color: '#DC2626' }}>Expirés : <strong>{memberships.filter(m => isExpired(m.endDate)).length}</strong></span>
             </div>
           </div>
 
@@ -326,14 +338,14 @@ export default function MembershipsPage() {
           {loading ? (
             <LoadingSpinner />
           ) : filtered.length === 0 ? (
-            <div className="empty-state" style={{ background: 'rgba(15, 23, 42, 0.4)', borderRadius: '16px', border: '1px solid rgba(255, 255, 255, 0.06)' }}>
-              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: 'rgba(255, 255, 255, 0.05)', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
-                <Users size={24} color="#64748b" />
+            <div className="empty-state" style={{ background: '#FFFFFF', borderRadius: '16px', border: '1px solid #E4E9EC' }}>
+              <div style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#E4E9EC', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 1rem' }}>
+                <Users size={24} color="#7A8B90" />
               </div>
-              <p className="empty-state-text" style={{ color: '#cbd5e1', fontWeight: 600 }}>
+              <p className="empty-state-text" style={{ color: '#4B5E64', fontWeight: 600 }}>
                 {search ? 'Aucun adhérent ne correspond à votre recherche.' : 'Aucun abonnement actif pour le moment.'}
               </p>
-              <p style={{ color: '#64748b', fontSize: '0.85rem', marginTop: '0.25rem' }}>
+              <p style={{ color: '#7A8B90', fontSize: '0.85rem', marginTop: '0.25rem' }}>
                 Enregistrez le premier abonnement pour commencer le suivi.
               </p>
               <button className="btn" style={{ marginTop: '1.25rem' }} onClick={openCreate}>
@@ -358,8 +370,8 @@ export default function MembershipsPage() {
                       flexDirection: 'column', 
                       justifyContent: 'space-between',
                       gap: '1rem',
-                      background: 'rgba(15, 23, 42, 0.65)',
-                      border: expired ? '1px solid rgba(239, 68, 68, 0.25)' : '1px solid rgba(255, 255, 255, 0.08)',
+                      background: '#FFFFFF',
+                      border: expired ? '1px solid rgba(239, 68, 68, 0.25)' : '1px solid #E4E9EC',
                       borderRadius: '16px',
                       padding: '1.4rem',
                       boxShadow: '0 8px 24px rgba(0, 0, 0, 0.3)',
@@ -369,11 +381,11 @@ export default function MembershipsPage() {
                       {/* Card Header */}
                       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '0.75rem', marginBottom: '0.85rem' }}>
                         <div>
-                          <h2 style={{ fontWeight: 700, color: '#f8fafc', fontSize: '1.05rem', letterSpacing: '-0.01em' }}>
+                          <h2 style={{ fontWeight: 700, color: '#052026', fontSize: '1.05rem', letterSpacing: '-0.01em' }}>
                             {memberName}
                           </h2>
                           {m.user?.email && (
-                            <p style={{ color: '#94a3b8', fontSize: '0.8rem', marginTop: '0.15rem' }}>
+                            <p style={{ color: '#4B5E64', fontSize: '0.8rem', marginTop: '0.15rem' }}>
                               {m.user.email}
                             </p>
                           )}
@@ -394,26 +406,26 @@ export default function MembershipsPage() {
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         background: 'rgba(0, 0, 0, 0.25)',
-                        border: '1px solid rgba(255, 255, 255, 0.05)',
+                        border: '1px solid #E4E9EC',
                         borderRadius: '10px',
                         padding: '0.6rem 0.85rem',
                         marginBottom: '0.85rem',
                       }}>
-                        <span style={{ fontSize: '0.775rem', color: '#94a3b8' }}>Tarif mensuel :</span>
-                        <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#f8fafc' }}>
+                        <span style={{ fontSize: '0.775rem', color: '#4B5E64' }}>Tarif mensuel :</span>
+                        <span style={{ fontSize: '0.875rem', fontWeight: 700, color: '#052026' }}>
                           {planInfo.price || `${m.plan}`}
                         </span>
                       </div>
 
                       {/* Dates */}
-                      <div style={{ fontSize: '0.8rem', color: '#94a3b8', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
+                      <div style={{ fontSize: '0.8rem', color: '#4B5E64', display: 'flex', flexDirection: 'column', gap: '0.35rem' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <Calendar size={14} color="#6366f1" />
-                          <span>Début : <strong style={{ color: '#e2e8f0' }}>{fmtDate(m.startDate)}</strong></span>
+                          <Calendar size={14} color="#E91E78" />
+                          <span>Début : <strong style={{ color: '#052026' }}>{fmtDate(m.startDate)}</strong></span>
                         </div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <Clock size={14} color={expired ? '#ef4444' : '#10b981'} />
-                          <span>Échéance : <strong style={{ color: expired ? '#f87171' : '#e2e8f0' }}>{fmtDate(m.endDate)}</strong></span>
+                          <Clock size={14} color={expired ? '#ef4444' : '#16A36E'} />
+                          <span>Échéance : <strong style={{ color: expired ? '#DC2626' : '#052026' }}>{fmtDate(m.endDate)}</strong></span>
                         </div>
                       </div>
                     </div>
@@ -424,7 +436,7 @@ export default function MembershipsPage() {
                       alignItems: 'center',
                       gap: '0.5rem',
                       paddingTop: '0.85rem',
-                      borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                      borderTop: '1px solid #E4E9EC',
                     }}>
                       <button 
                         className="btn btn-ghost btn-sm" 
@@ -468,7 +480,7 @@ export default function MembershipsPage() {
             border: '1px solid rgba(239,68,68,0.3)',
             borderRadius: '10px',
             padding: '0.65rem 0.9rem',
-            color: '#fca5a5',
+            color: '#B91C1C',
             fontSize: '0.85rem',
             marginBottom: '1rem',
             display: 'flex',
@@ -511,8 +523,8 @@ export default function MembershipsPage() {
                     type="button"
                     onClick={() => setForm(prev => ({ ...prev, plan: p.id }))}
                     style={{
-                      background: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'rgba(255, 255, 255, 0.04)',
-                      border: isSelected ? '2px solid #6366f1' : '1px solid rgba(255, 255, 255, 0.1)',
+                      background: isSelected ? '#FDF2F7' : '#E4E9EC',
+                      border: isSelected ? '2px solid #E91E78' : '1px solid #E4E9EC',
                       borderRadius: '10px',
                       padding: '0.65rem 0.5rem',
                       textAlign: 'center',
@@ -520,10 +532,10 @@ export default function MembershipsPage() {
                       transition: 'all 0.15s ease',
                     }}
                   >
-                    <div style={{ fontSize: '0.825rem', fontWeight: 700, color: isSelected ? '#ffffff' : '#cbd5e1' }}>
+                    <div style={{ fontSize: '0.825rem', fontWeight: 700, color: isSelected ? '#ffffff' : '#4B5E64' }}>
                       {p.name}
                     </div>
-                    <div style={{ fontSize: '0.725rem', color: isSelected ? '#a5b4fc' : '#94a3b8', marginTop: '0.2rem' }}>
+                    <div style={{ fontSize: '0.725rem', color: isSelected ? '#E91E78' : '#4B5E64', marginTop: '0.2rem' }}>
                       {p.price}
                     </div>
                   </button>
@@ -555,9 +567,9 @@ export default function MembershipsPage() {
                       gap: '0.45rem',
                       padding: '0.55rem 0.65rem',
                       borderRadius: '8px',
-                      border: isSelected ? '1px solid #10b981' : '1px solid rgba(255, 255, 255, 0.08)',
+                      border: isSelected ? '1px solid #16A36E' : '1px solid #E4E9EC',
                       background: isSelected ? 'rgba(16, 185, 129, 0.12)' : 'rgba(255, 255, 255, 0.03)',
-                      color: isSelected ? '#34d399' : '#94a3b8',
+                      color: isSelected ? '#16A36E' : '#4B5E64',
                       fontSize: '0.785rem',
                       fontWeight: 600,
                       cursor: 'pointer',
@@ -580,21 +592,21 @@ export default function MembershipsPage() {
                 <button
                   type="button"
                   onClick={() => setDurationMonths(1)}
-                  style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#cbd5e1', cursor: 'pointer' }}
+                  style={{ background: '#E4E9EC', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#4B5E64', cursor: 'pointer' }}
                 >
                   +1 Mois
                 </button>
                 <button
                   type="button"
                   onClick={() => setDurationMonths(3)}
-                  style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#cbd5e1', cursor: 'pointer' }}
+                  style={{ background: '#E4E9EC', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#4B5E64', cursor: 'pointer' }}
                 >
                   +3 Mois
                 </button>
                 <button
                   type="button"
                   onClick={() => setDurationMonths(12)}
-                  style={{ background: 'rgba(255,255,255,0.06)', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#cbd5e1', cursor: 'pointer' }}
+                  style={{ background: '#E4E9EC', border: 'none', borderRadius: '4px', padding: '0.2rem 0.45rem', fontSize: '0.72rem', color: '#4B5E64', cursor: 'pointer' }}
                 >
                   +1 An
                 </button>
@@ -603,7 +615,7 @@ export default function MembershipsPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
               <div className="form-group">
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Date de début</span>
+                <span style={{ fontSize: '0.75rem', color: '#4B5E64' }}>Date de début</span>
                 <input 
                   className="input" 
                   type="date" 
@@ -612,7 +624,7 @@ export default function MembershipsPage() {
                 />
               </div>
               <div className="form-group">
-                <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>Date d'échéance</span>
+                <span style={{ fontSize: '0.75rem', color: '#4B5E64' }}>Date d'échéance</span>
                 <input 
                   className="input" 
                   type="date" 
@@ -633,7 +645,7 @@ export default function MembershipsPage() {
               onClick={handleSave} 
               disabled={saving || !form.userId || !form.startDate || !form.endDate}
               style={{
-                background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
               }}
             >
               {saving ? 'Enregistrement...' : editItem ? 'Mettre à jour' : 'Valider l\'encaissement'}
@@ -656,7 +668,7 @@ export default function MembershipsPage() {
             border: '1px solid rgba(239,68,68,0.3)',
             borderRadius: '10px',
             padding: '0.65rem 0.9rem',
-            color: '#fca5a5',
+            color: '#B91C1C',
             fontSize: '0.85rem',
             marginBottom: '1rem',
           }}>

@@ -68,120 +68,82 @@ export default function Login() {
   return (
     <>
       <Head>
-        <title>Connexion — Gyme SAAS Mali</title>
-        <meta name="description" content="Accédez à votre espace de gestion de salle de sport et fitness au Mali." />
+        <title>Connexion — GymeFit Mali &amp; Sahel</title>
+        <meta name="description" content="Accédez à votre espace de gestion de salle de sport au Mali et dans le Sahel." />
       </Head>
 
       <div className="auth-page">
         <div className="auth-split-layout">
-          
-          {/* Left Column: World-Class B2B Showcase */}
+          {/* Left Column: Midnight Teal Showcase */}
           <div className="auth-showcase">
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '2.5rem' }}>
-                <div style={{
-                  width: '42px',
-                  height: '42px',
-                  borderRadius: '12px',
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  boxShadow: '0 8px 20px rgba(79, 70, 229, 0.4)',
-                }}>
-                  <Dumbbell size={22} color="#ffffff" />
+              <Link href="/" className="inline-flex items-center gap-2.5 mb-10">
+                <div className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center">
+                  <Dumbbell size={20} className="text-[#E91E78]" strokeWidth={2.5} />
                 </div>
                 <div>
-                  <span style={{ fontSize: '1.25rem', fontWeight: 800, color: '#ffffff', letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    GYME <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', background: 'rgba(16, 185, 129, 0.2)', color: '#34d399', fontWeight: 700, border: '1px solid rgba(16, 185, 129, 0.3)' }}>MALI 🇲🇱</span>
+                  <span className="font-display font-extrabold text-xl tracking-tight text-white">
+                    GYME<span className="text-[#E91E78]">FIT</span>
                   </span>
-                  <span style={{ fontSize: '0.75rem', color: '#94a3b8', display: 'block' }}>Système de gestion de clubs de sport</span>
+                  <span className="block text-xs text-white/65">Mali &amp; Sahel · FCFA</span>
                 </div>
-              </div>
+              </Link>
 
-              <h2 style={{ fontSize: '1.75rem', fontWeight: 800, color: '#f8fafc', lineHeight: 1.3, letterSpacing: '-0.02em', marginBottom: '1.25rem' }}>
-                Pilotez votre salle avec la précision d'un standard mondial.
+              <h2 className="font-display text-3xl font-extrabold text-white leading-tight mb-4">
+                Pilotez votre salle simplement, chaque jour.
               </h2>
-              <p style={{ color: '#94a3b8', fontSize: '0.925rem', lineHeight: 1.6, marginBottom: '2rem' }}>
-                Conçu sur mesure pour les réalités opérationnelles des clubs et complexes sportifs à Bamako et dans toute l'Afrique de l'Ouest.
+              <p className="text-white/75 text-sm leading-relaxed mb-8">
+                Conçu pour les clubs de sport à Bamako, dans les régions du Mali et dans tout le Sahel.
               </p>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              <div className="space-y-3.5">
                 {[
                   'Gestion des cotisations en FCFA & caisse physique',
-                  'Encaissements directs Orange Money & Wave',
-                  'Contrôle d\'accès par QR code & pointage digital',
-                  'Relances automatisées WhatsApp & SMS pour les impayés',
+                  'Encaissements directs Orange Money, Wave & Moov Money',
+                  "Contrôle d'accès par QR code en 1 seconde",
+                  'Relances WhatsApp & SMS contre les impayés',
                 ].map((item, idx) => (
-                  <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-                    <div style={{ width: '20px', height: '20px', borderRadius: '50%', background: 'rgba(16, 185, 129, 0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                      <CheckCircle2 size={13} color="#10b981" />
-                    </div>
-                    <span style={{ color: '#cbd5e1', fontSize: '0.875rem', fontWeight: 500 }}>{item}</span>
+                  <div key={idx} className="flex items-center gap-3">
+                    <span className="w-5 h-5 rounded-full bg-[#16A36E]/20 flex items-center justify-center shrink-0">
+                      <CheckCircle2 size={13} className="text-[#4AD99D]" />
+                    </span>
+                    <span className="text-white/90 text-sm font-medium">{item}</span>
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* Testimonial Quote */}
-            <div style={{
-              background: 'rgba(15, 23, 42, 0.6)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '16px',
-              padding: '1.25rem',
-              marginTop: '2.5rem',
-            }}>
-              <p style={{ color: '#e2e8f0', fontSize: '0.85rem', fontStyle: 'italic', lineHeight: 1.5, marginBottom: '0.75rem' }}>
-                « Grâce à Gyme, nous avons éliminé 100% des fraudes d'accès à l'accueil et nos rentrées d'abonnements Orange Money sont sécurisées chaque matin. »
+            <div className="mt-10 rounded-2xl bg-white/10 border border-white/15 p-5">
+              <p className="text-white/90 text-sm italic leading-relaxed mb-3.5">
+                « Grâce à GymeFit, nos rentrées d&apos;abonnements Orange Money et espèces sont suivies au franc CFA près chaque matin. »
               </p>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-                <div style={{ width: '28px', height: '28px', borderRadius: '50%', background: '#4338ca', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700, color: '#fff' }}>
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-full bg-[#E91E78] text-white text-xs font-extrabold flex items-center justify-center">
                   IK
                 </div>
                 <div>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 700, color: '#f8fafc' }}>Ibrahim Keïta</div>
-                  <div style={{ fontSize: '0.72rem', color: '#94a3b8' }}>Gérant Club Fitness Bamako ACI 2000</div>
+                  <div className="text-xs font-bold text-white">Ibrahim Keïta</div>
+                  <div className="text-[11px] text-white/65">Club Fitness Bamako ACI 2000</div>
                 </div>
               </div>
             </div>
 
-            {/* Security Pill */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginTop: '1.5rem', color: '#64748b', fontSize: '0.75rem' }}>
-              <ShieldCheck size={14} color="#64748b" />
-              <span>Données chiffrées SSL/TLS 256-bit • Conformité stricte</span>
+            <div className="mt-6 flex items-center gap-2 text-white/55 text-xs">
+              <ShieldCheck size={14} />
+              <span>Données chiffrées SSL/TLS • Hébergement VPS OVH</span>
             </div>
           </div>
 
-          {/* Right Column: High-Precision Form */}
+          {/* Right Column: Clean Daylight Login Form */}
           <div className="auth-card">
-            
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#10b981' }} />
-                <span style={{ fontSize: '0.75rem', fontWeight: 600, color: '#10b981', textTransform: 'uppercase', letterSpacing: '0.05em' }}>Espace sécurisé</span>
-              </div>
+            <div className="flex items-center justify-between mb-4">
+              <span className="badge badge-success">Espace sécurisé</span>
               <button
                 type="button"
                 onClick={handleFillDemo}
-                style={{
-                  background: 'rgba(99, 102, 241, 0.1)',
-                  border: '1px solid rgba(99, 102, 241, 0.25)',
-                  borderRadius: '6px',
-                  color: '#a5b4fc',
-                  fontSize: '0.75rem',
-                  fontWeight: 600,
-                  padding: '0.3rem 0.6rem',
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.35rem',
-                  transition: 'all 0.2s ease',
-                }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'rgba(99, 102, 241, 0.2)')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'rgba(99, 102, 241, 0.1)')}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FDF2F7] border border-[#FBCFE8] text-[#E91E78] text-xs font-bold cursor-pointer hover:bg-[#FCE7F3] transition-colors"
               >
-                <Sparkles size={12} />
-                Démo 1-Clic
+                <Sparkles size={12} /> Démo 1-Clic
               </button>
             </div>
 
@@ -193,35 +155,18 @@ export default function Login() {
             </p>
 
             {error && (
-              <div style={{
-                background: 'rgba(239, 68, 68, 0.12)',
-                border: '1px solid rgba(239, 68, 68, 0.3)',
-                borderRadius: '10px',
-                padding: '0.75rem 1rem',
-                color: '#fca5a5',
-                fontSize: '0.85rem',
-                marginBottom: '1.25rem',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-              }}>
-                <AlertCircle size={16} style={{ flexShrink: 0 }} />
+              <div className="mb-5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-[#B91C1C] text-sm font-medium flex items-center gap-2.5">
+                <AlertCircle size={16} className="shrink-0" />
                 <span>{error}</span>
               </div>
             )}
 
             <form onSubmit={handleSubmit} noValidate>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '1.5rem' }}>
-                
-                {/* Email Field */}
+              <div className="flex flex-col gap-5 mb-6">
                 <div className="form-group">
-                  <label className="form-label" htmlFor="email">
-                    <span>Adresse email professionnelle</span>
-                  </label>
+                  <label className="form-label" htmlFor="email">Adresse email professionnelle</label>
                   <div className="input-wrapper">
-                    <span className="input-icon-left">
-                      <Mail size={16} />
-                    </span>
+                    <span className="input-icon-left"><Mail size={16} /></span>
                     <input
                       id="email"
                       type="email"
@@ -235,20 +180,15 @@ export default function Login() {
                   </div>
                 </div>
 
-                {/* Password Field */}
                 <div className="form-group">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <label className="form-label" htmlFor="password" style={{ marginBottom: 0 }}>
-                      <span>Mot de passe</span>
-                    </label>
-                    <Link href="/reset-password" style={{ fontSize: '0.785rem', color: '#818cf8', fontWeight: 600 }}>
+                  <div className="flex items-center justify-between">
+                    <label className="form-label" htmlFor="password">Mot de passe</label>
+                    <Link href="/reset-password" className="text-xs font-bold text-[#E91E78] hover:underline">
                       Mot de passe oublié ?
                     </Link>
                   </div>
                   <div className="input-wrapper">
-                    <span className="input-icon-left">
-                      <Lock size={16} />
-                    </span>
+                    <span className="input-icon-left"><Lock size={16} /></span>
                     <input
                       id="password"
                       type={showPassword ? 'text' : 'password'}
@@ -269,57 +209,24 @@ export default function Login() {
                     </button>
                   </div>
                 </div>
-
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="btn btn-lg"
-                style={{
-                  width: '100%',
-                  background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
-                  boxShadow: '0 4px 18px rgba(79, 70, 229, 0.4)',
-                  padding: '0.85rem 1.5rem',
-                  fontSize: '0.95rem',
-                  fontWeight: 600,
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem',
-                }}
+                className="btn-legit-primary w-full py-3.5 text-sm inline-flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
               >
-                {loading ? (
-                  <>
-                    <span className="spinner" style={{ width: '1.1rem', height: '1.1rem', borderWidth: '2px' }} />
-                    Vérification des accès...
-                  </>
-                ) : (
-                  <>
-                    Se connecter
-                    <ArrowRight size={16} />
-                  </>
-                )}
+                {loading ? 'Vérification des accès…' : <>Se connecter <ArrowRight size={16} /></>}
               </button>
 
-              <div style={{
-                marginTop: '1.75rem',
-                paddingTop: '1.25rem',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-                textAlign: 'center',
-                fontSize: '0.875rem',
-                color: '#94a3b8',
-              }}>
+              <div className="mt-6 pt-5 border-t border-[#E4E9EC] text-center text-sm text-[#4B5E64]">
                 Pas encore de compte ?{' '}
-                <Link href="/register" style={{ color: '#818cf8', fontWeight: 600 }}>
-                  Créer un compte
+                <Link href="/register" className="text-[#E91E78] font-bold hover:underline">
+                  Créer un club gratuitement
                 </Link>
               </div>
-
             </form>
           </div>
-
         </div>
       </div>
     </>

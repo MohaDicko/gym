@@ -24,6 +24,7 @@ public class GymsController : ControllerBase
         Ok(await _gymsService.FindOneAsync(User.GetTenantId(), id));
 
     [HttpPost]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> Create([FromBody] CreateGymDto dto)
     {
         var created = await _gymsService.CreateAsync(User.GetTenantId(), dto);
@@ -31,10 +32,12 @@ public class GymsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> Update(string id, [FromBody] UpdateGymDto dto) =>
         Ok(await _gymsService.UpdateAsync(User.GetTenantId(), id, dto));
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> Remove(string id) =>
         Ok(await _gymsService.RemoveAsync(User.GetTenantId(), id));
 }
@@ -85,31 +88,56 @@ public class BookingsController : ControllerBase
     public BookingsController(BookingsService bookingsService) => _bookingsService = bookingsService;
 
     [HttpGet]
-    public async Task<IActionResult> FindAll() =>
-        Ok(await _bookingsService.FindAllAsync(User.GetTenantId()));
+    public async Task<IActionResult> FindAll()
+    {
+        var role = User.GetRole();
+        if (role is "ADMIN" or "MANAGER")
+        {
+            return Ok(await _bookingsService.FindAllAsync(User.GetTenantId()));
+        }
+        return Ok(await _bookingsService.FindByUserAsync(User.GetTenantId(), User.GetUserId()));
+    }
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> FindOne(string id) =>
-        Ok(await _bookingsService.FindOneAsync(User.GetTenantId(), id));
+    public async Task<IActionResult> FindOne(string id)
+    {
+        var booking = await _bookingsService.FindOneAsync(User.GetTenantId(), id);
+        if (User.GetRole() is not ("ADMIN" or "MANAGER") && booking.UserId != User.GetUserId())
+        {
+            throw ApiException.Forbidden("Accès refusé à cette réservation");
+        }
+        return Ok(booking);
+    }
 
     [HttpGet("user/{userId}")]
-    public async Task<IActionResult> FindByUser(string userId) =>
-        Ok(await _bookingsService.FindByUserAsync(User.GetTenantId(), userId));
+    public async Task<IActionResult> FindByUser(string userId)
+    {
+        if (User.GetRole() is not ("ADMIN" or "MANAGER") && userId != User.GetUserId())
+        {
+            throw ApiException.Forbidden("Vous ne pouvez consulter que vos propres réservations");
+        }
+        return Ok(await _bookingsService.FindByUserAsync(User.GetTenantId(), userId));
+    }
 
     [HttpGet("class/{classId}")]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> FindByClass(string classId) =>
         Ok(await _bookingsService.FindByClassAsync(User.GetTenantId(), classId));
 
     [HttpPost]
     public async Task<IActionResult> Create([FromBody] CreateBookingDto dto)
     {
-        var created = await _bookingsService.CreateAsync(User.GetTenantId(), dto);
+        var created = await _bookingsService.CreateAsync(User.GetTenantId(), User.GetUserId(), User.GetRole(), dto);
         return StatusCode(StatusCodes.Status201Created, created);
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateStatus(string id, [FromBody] UpdateBookingDto dto) =>
+        Ok(await _bookingsService.UpdateStatusAsync(User.GetTenantId(), User.GetUserId(), User.GetRole(), id, dto));
+
     [HttpDelete("{id}")]
     public async Task<IActionResult> Remove(string id) =>
-        Ok(await _bookingsService.RemoveAsync(User.GetTenantId(), id));
+        Ok(await _bookingsService.RemoveAsync(User.GetTenantId(), User.GetUserId(), User.GetRole(), id));
 }
 
 [ApiController]
@@ -122,18 +150,33 @@ public class MembershipsController : ControllerBase
     public MembershipsController(MembershipsService membershipsService) => _membershipsService = membershipsService;
 
     [HttpGet]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> FindAll() =>
         Ok(await _membershipsService.FindAllAsync(User.GetTenantId()));
 
     [HttpGet("{id}")]
-    public async Task<IActionResult> FindOne(string id) =>
-        Ok(await _membershipsService.FindOneAsync(User.GetTenantId(), id));
+    public async Task<IActionResult> FindOne(string id)
+    {
+        var membership = await _membershipsService.FindOneAsync(User.GetTenantId(), id);
+        if (User.GetRole() is not ("ADMIN" or "MANAGER") && membership.UserId != User.GetUserId())
+        {
+            throw ApiException.Forbidden("Accès refusé à cet abonnement");
+        }
+        return Ok(membership);
+    }
 
     [HttpGet("user/{userId}")]
-    public async Task<IActionResult> FindByUser(string userId) =>
-        Ok(await _membershipsService.FindByUserAsync(User.GetTenantId(), userId));
+    public async Task<IActionResult> FindByUser(string userId)
+    {
+        if (User.GetRole() is not ("ADMIN" or "MANAGER") && userId != User.GetUserId())
+        {
+            throw ApiException.Forbidden("Vous ne pouvez consulter que vos propres abonnements");
+        }
+        return Ok(await _membershipsService.FindByUserAsync(User.GetTenantId(), userId));
+    }
 
     [HttpPost]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> Create([FromBody] CreateMembershipDto dto)
     {
         var created = await _membershipsService.CreateAsync(User.GetTenantId(), dto);
@@ -141,10 +184,12 @@ public class MembershipsController : ControllerBase
     }
 
     [HttpPut("{id}")]
+    [Authorize(Roles = "ADMIN,MANAGER")]
     public async Task<IActionResult> Update(string id, [FromBody] UpdateMembershipDto dto) =>
         Ok(await _membershipsService.UpdateAsync(User.GetTenantId(), id, dto));
 
     [HttpDelete("{id}")]
+    [Authorize(Roles = "ADMIN")]
     public async Task<IActionResult> Remove(string id) =>
         Ok(await _membershipsService.RemoveAsync(User.GetTenantId(), id));
 }

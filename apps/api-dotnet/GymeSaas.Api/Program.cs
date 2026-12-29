@@ -7,21 +7,20 @@ using GymeSaas.Api.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// ── Port configuration (matches NestJS default 3001) ─────────────────────────
+// ── Port configuration ───────────────────────────────────────────────────────
 var port = builder.Configuration["PORT"] ?? "3001";
 if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("ASPNETCORE_URLS")))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
 
-// ── Database (PostgreSQL via Npgsql — compatible with OVH VPS & Supabase) ────
+// ── Database (PostgreSQL via Npgsql) ─────────────────────────────────────────
 var rawDbUrl = builder.Configuration["DATABASE_URL"]
     ?? builder.Configuration.GetConnectionString("DefaultConnection")
     ?? string.Empty;
@@ -40,11 +39,10 @@ builder.Services.AddScoped<ClassesService>();
 builder.Services.AddScoped<BookingsService>();
 builder.Services.AddScoped<MembershipsService>();
 builder.Services.AddScoped<PaymentsService>();
+builder.Services.AddScoped<CheckInsService>();
 
-// ── Authentication (JWT Bearer + HttpOnly 'token' cookie fallback) ───────────
-var jwtSecret = builder.Configuration["JWT_SECRET"]
-    ?? builder.Configuration["Jwt:Secret"]
-    ?? "defaultSecret_gyme_saas_change_in_production";
+// ── Authentication (Fail-fast JWT_SECRET in Production + HttpOnly Cookie) ────
+var jwtSecret = JwtTokenService.ResolveJwtSecret(builder.Configuration, requireStrongInProduction: true);
 var signingKey = JwtTokenService.BuildSigningKey(jwtSecret);
 
 builder.Services
@@ -54,8 +52,10 @@ builder.Services
         options.MapInboundClaims = false;
         options.TokenValidationParameters = new TokenValidationParameters
         {
-            ValidateIssuer = false,
-            ValidateAudience = false,
+            ValidateIssuer = true,
+            ValidIssuer = JwtTokenService.Issuer,
+            ValidateAudience = true,
+            ValidAudience = JwtTokenService.Audience,
             ValidateIssuerSigningKey = true,
             IssuerSigningKey = signingKey,
             ValidateLifetime = true,
@@ -79,25 +79,33 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// ── Rate Limiting (anti brute-force on login/register/forgot-password) ───────
+// ── IP-Partitioned Rate Limiting (prevents global DoS) ───────────────────────
 builder.Services.AddRateLimiter(options =>
 {
     options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-    options.AddFixedWindowLimiter("auth-login", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 10;
-        opt.QueueLimit = 0;
-    });
-    options.AddFixedWindowLimiter("auth-strict", opt =>
-    {
-        opt.Window = TimeSpan.FromMinutes(1);
-        opt.PermitLimit = 5;
-        opt.QueueLimit = 0;
-    });
+
+    options.AddPolicy("auth-login", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 10,
+                QueueLimit = 0,
+            }));
+
+    options.AddPolicy("auth-strict", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            partitionKey: httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+            factory: _ => new FixedWindowRateLimiterOptions
+            {
+                Window = TimeSpan.FromMinutes(1),
+                PermitLimit = 5,
+                QueueLimit = 0,
+            }));
 });
 
-// ── CORS (allows Next.js frontend with credentials) ──────────────────────────
+// ── CORS ─────────────────────────────────────────────────────────────────────
 var frontendOrigin = builder.Configuration["FRONTEND_URL"] ?? "http://localhost:3000";
 builder.Services.AddCors(options =>
 {
@@ -110,15 +118,14 @@ builder.Services.AddCors(options =>
     });
 });
 
-// ── Reverse Proxy support for OVH VPS (Nginx / Caddy / Traefik) ──────────────
+// ── Reverse Proxy support for OVH VPS (Caddy / Nginx) ────────────────────────
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
     options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    options.KnownNetworks.Clear();
-    options.KnownProxies.Clear();
+    options.ForwardLimit = 1;
 });
 
-// ── Compression Brotli/Gzip (optimisé pour réseaux mobiles 3G/4G Mali & Sahel) ─
+// ── Compression Brotli/Gzip (3G/4G Mali & Sahel) ─────────────────────────────
 builder.Services.AddResponseCompression(options =>
 {
     options.EnableForHttps = true;
@@ -147,15 +154,15 @@ builder.Services
         };
     });
 
-// ── Swagger / OpenAPI on /api ────────────────────────────────────────────────
+// ── Swagger / OpenAPI (Development or explicit ENABLE_SWAGGER=true only) ─────
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
     options.SwaggerDoc("v1", new OpenApiInfo
     {
-        Title = "Gyme SAAS — API (.NET 9)",
+        Title = "GymeFit — API (.NET 9)",
         Version = "1.0",
-        Description = "API REST multi-tenant ASP.NET Core 9 pour la gestion de salles de sport.",
+        Description = "API REST multi-tenant ASP.NET Core 9 pour la gestion de salles de sport (Mali & Sahel).",
     });
 
     options.AddSecurityDefinition("JWT", new OpenApiSecurityScheme
@@ -181,7 +188,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// ── Auto-apply EF Core migrations on startup when AUTO_MIGRATE=true (VPS OVH) ─
+// ── Auto-apply EF Core migrations on startup when AUTO_MIGRATE=true ──────────
 if (string.Equals(builder.Configuration["AUTO_MIGRATE"], "true", StringComparison.OrdinalIgnoreCase))
 {
     using var scope = app.Services.CreateScope();
@@ -214,12 +221,17 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors("FrontendPolicy");
 app.UseRateLimiter();
 
-app.UseSwagger();
-app.UseSwaggerUI(options =>
+var enableSwagger = app.Environment.IsDevelopment()
+    || string.Equals(builder.Configuration["ENABLE_SWAGGER"], "true", StringComparison.OrdinalIgnoreCase);
+if (enableSwagger)
 {
-    options.RoutePrefix = "api";
-    options.SwaggerEndpoint("/swagger/v1/swagger.json", "Gyme SAAS API v1");
-});
+    app.UseSwagger();
+    app.UseSwaggerUI(options =>
+    {
+        options.RoutePrefix = "api";
+        options.SwaggerEndpoint("/swagger/v1/swagger.json", "GymeFit API v1");
+    });
+}
 
 app.UseAuthentication();
 app.UseAuthorization();

@@ -15,13 +15,15 @@ public record RegisterDto(
     [Required, MinLength(6, ErrorMessage = "Le mot de passe doit contenir au moins 6 caractères"), MaxLength(100)] string Password,
     [MaxLength(50)] string? FirstName,
     [MaxLength(50)] string? LastName,
-    [Required, MinLength(2, ErrorMessage = "Le nom du gym doit contenir au moins 2 caractères"), MaxLength(100)] string GymName
+    [Required, MinLength(2, ErrorMessage = "Le nom du gym doit contenir au moins 2 caractères"), MaxLength(100)] string GymName,
+    [MaxLength(30)] string? Phone = null
 );
 
 public record UpdateProfileDto(
     [MaxLength(50)] string? FirstName,
     [MaxLength(50)] string? LastName,
-    [EmailAddress(ErrorMessage = "Adresse email invalide")] string? Email
+    [EmailAddress(ErrorMessage = "Adresse email invalide")] string? Email,
+    [MaxLength(30)] string? Phone = null
 );
 
 public record ChangePasswordDto(
@@ -34,7 +36,8 @@ public record InviteMemberDto(
     [Required, MinLength(6, ErrorMessage = "Le mot de passe doit contenir au moins 6 caractères"), MaxLength(100)] string Password,
     [MaxLength(50)] string? FirstName,
     [MaxLength(50)] string? LastName,
-    [RegularExpression("^(MEMBER|MANAGER)$", ErrorMessage = "Le rôle doit être MEMBER ou MANAGER")] string? Role
+    [RegularExpression("^(MEMBER|MANAGER)$", ErrorMessage = "Le rôle doit être MEMBER ou MANAGER")] string? Role,
+    [MaxLength(30)] string? Phone = null
 );
 
 public record ForgotPasswordDto(
@@ -65,13 +68,17 @@ public record AuthResponse(
 public record CreateGymDto(
     [Required, MinLength(1), MaxLength(150)] string Name,
     [MaxLength(250)] string? Address,
-    [MaxLength(50)] string? Phone
+    [MaxLength(50)] string? Phone,
+    double? Latitude = null,
+    double? Longitude = null
 );
 
 public record UpdateGymDto(
     [MaxLength(150)] string? Name,
     [MaxLength(250)] string? Address,
-    [MaxLength(50)] string? Phone
+    [MaxLength(50)] string? Phone,
+    double? Latitude = null,
+    double? Longitude = null
 );
 
 // ─── Classes DTOs ────────────────────────────────────────────────────────────
@@ -80,52 +87,67 @@ public record CreateClassDto(
     [Required, MinLength(1), MaxLength(150)] string Name,
     [MaxLength(500)] string? Description,
     [Required] DateTime Schedule,
-    [Range(1, 10000)] int Capacity
+    [Range(1, 10000)] int Capacity,
+    string? GymId = null
 );
 
 public record UpdateClassDto(
     [MaxLength(150)] string? Name,
     [MaxLength(500)] string? Description,
     DateTime? Schedule,
-    [Range(1, 10000)] int? Capacity
+    [Range(1, 10000)] int? Capacity,
+    string? GymId = null
 );
 
 // ─── Bookings DTOs ───────────────────────────────────────────────────────────
 
 public record CreateBookingDto(
     [Required] string ClassId,
-    [Required] string UserId,
-    string? Status
+    string? UserId,
+    [RegularExpression("^(CONFIRMED|CANCELLED|PENDING)$", ErrorMessage = "Statut de réservation invalide")] string? Status
+);
+
+public record UpdateBookingDto(
+    [Required, RegularExpression("^(CONFIRMED|CANCELLED|PENDING)$", ErrorMessage = "Statut de réservation invalide")] string Status
 );
 
 // ─── Memberships DTOs ────────────────────────────────────────────────────────
 
 public record CreateMembershipDto(
     [Required] string UserId,
-    string? Plan,
+    [RegularExpression("^(BASIC|PREMIUM|VIP)$", ErrorMessage = "Forfait invalide (BASIC, PREMIUM ou VIP)")] string? Plan,
     [Required] DateTime StartDate,
     [Required] DateTime EndDate,
     bool? IsActive
 );
 
 public record UpdateMembershipDto(
-    string? Plan,
+    [RegularExpression("^(BASIC|PREMIUM|VIP)$", ErrorMessage = "Forfait invalide")] string? Plan,
     DateTime? StartDate,
     DateTime? EndDate,
-    bool? IsActive
+    bool? IsActive,
+    [RegularExpression("^(ACTIVE|FROZEN|EXPIRED|CANCELLED)$", ErrorMessage = "Statut invalide")] string? Status = null,
+    DateTime? FrozenUntil = null
 );
 
 // ─── Payments DTOs ───────────────────────────────────────────────────────────
 
 public record CreateCheckoutDto(
-    [Required] string Plan
+    [Required, RegularExpression("^(BASIC|PREMIUM|VIP)$")] string Plan
 );
 
 public record RecordLocalPaymentDto(
     [Required] string UserId,
-    [Required] string Plan,
-    [Required, RegularExpression("^(ORANGE_MONEY|MOOV_MONEY|WAVE|SAMA_MONEY|CASH)$", ErrorMessage = "Moyen de paiement invalide (ORANGE_MONEY, MOOV_MONEY, WAVE, SAMA_MONEY ou CASH)")] string Provider,
+    [Required, RegularExpression("^(BASIC|PREMIUM|VIP)$", ErrorMessage = "Forfait invalide (BASIC, PREMIUM ou VIP)")] string Plan,
+    [Required, RegularExpression("^(ORANGE_MONEY|MOOV_MONEY|WAVE|SAMA_MONEY|CASH)$", ErrorMessage = "Moyen de paiement invalide")] string Provider,
     [MaxLength(30)] string? PhoneNumber,
     [MaxLength(100)] string? TransactionRef,
     [Range(1, 24)] int DurationMonths = 1
+);
+
+// ─── Check-Ins (QR Code sécurisé) ────────────────────────────────────────────
+
+public record ScanCheckInDto(
+    [Required] string QrToken,
+    string? GymId = null
 );

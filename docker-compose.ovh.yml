@@ -1,14 +1,40 @@
 # ═══════════════════════════════════════════════════════════════════════════
-# Stack de production pour VPS OVH (PostgreSQL + API .NET 9 + Frontend Next.js)
-# Utilisation : docker compose -f docker-compose.ovh.yml up -d --build
+# Stack Production VPS OVH — Caddy HTTPS + PostgreSQL 16 + API .NET 9 + Next.js
+# Prérequis : créer .env avec POSTGRES_PASSWORD, JWT_SECRET (>=32 chars),
+#             DOMAIN_WEB, DOMAIN_API, STRIPE_WEBHOOK_SECRET, RESEND_API_KEY
+# Démarrage : docker compose -f docker-compose.ovh.yml up -d --build
 # ═══════════════════════════════════════════════════════════════════════════
 services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN_WEB: ${DOMAIN_WEB:-app.votre-domaine.ml}
+      DOMAIN_API: ${DOMAIN_API:-api.votre-domaine.ml}
+    volumes:
+      - ./Caddyfile.ovh:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - web
+    networks:
+      - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
   postgres:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-gyme_user}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-CHANGE_ME_STRONG_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire en production}
       POSTGRES_DB: ${POSTGRES_DB:-gyme_db}
     volumes:
       - pgdata:/var/lib/postgresql/data
@@ -17,8 +43,17 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 1G
     networks:
       - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   api:
     build:
@@ -32,36 +67,66 @@ services:
       ASPNETCORE_ENVIRONMENT: Production
       PORT: 3001
       AUTO_MIGRATE: "true"
-      DATABASE_URL: ${DATABASE_URL:-postgresql://gyme_user:CHANGE_ME_STRONG_DB_PASSWORD@postgres:5432/gyme_db}
-      JWT_SECRET: ${JWT_SECRET:-CHANGE_ME_GENERATE_AT_LEAST_32_CHARS_SECRET}
-      FRONTEND_URL: ${FRONTEND_URL:-https://votre-domaine.fr}
+      ENABLE_SWAGGER: "false"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gyme_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD est obligatoire}@postgres:5432/${POSTGRES_DB:-gyme_db}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET (>= 32 caracteres) est obligatoire en production}
+      FRONTEND_URL: https://${DOMAIN_WEB:-app.votre-domaine.ml}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       RESEND_API_KEY: ${RESEND_API_KEY:-}
-    ports:
-      - "127.0.0.1:3001:3001"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     networks:
       - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   web:
     build:
       context: ./apps/web
       dockerfile: Dockerfile
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.votre-domaine.fr}
+        NEXT_PUBLIC_API_URL: https://${DOMAIN_API:-api.votre-domaine.ml}
     restart: unless-stopped
     depends_on:
-      - api
+      api:
+        condition: service_healthy
     environment:
       NODE_ENV: production
-      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://api.votre-domaine.fr}
-    ports:
-      - "127.0.0.1:3000:3000"
+      NEXT_PUBLIC_API_URL: https://${DOMAIN_API:-api.votre-domaine.ml}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 512M
     networks:
       - internal
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   pgdata:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
     driver: local
 
 networks:

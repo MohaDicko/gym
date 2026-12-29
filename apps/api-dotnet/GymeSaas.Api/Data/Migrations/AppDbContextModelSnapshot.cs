@@ -51,11 +51,60 @@ namespace GymeSaas.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("ClassId");
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ClassId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("Booking", (string)null);
+                });
+
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.CheckIn", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CheckedInByUserId")
+                        .HasColumnType("text")
+                        .HasColumnName("checkedInByUserId");
+
+                    b.Property<string>("GymId")
+                        .HasColumnType("text")
+                        .HasColumnName("gymId");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTime>("ScannedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("scannedAt");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("GRANTED")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tenantId");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("userId");
+
+                    b.HasKey("Id");
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Booking", (string)null);
+                    b.HasIndex("TenantId", "ScannedAt");
+
+                    b.ToTable("CheckIn", (string)null);
                 });
 
             modelBuilder.Entity("GymeSaas.Api.Domain.Entities.Gym", b =>
@@ -71,6 +120,14 @@ namespace GymeSaas.Api.Data.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("createdAt");
+
+                    b.Property<double?>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double?>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -115,6 +172,10 @@ namespace GymeSaas.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("description");
 
+                    b.Property<string>("GymId")
+                        .HasColumnType("text")
+                        .HasColumnName("gymId");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
@@ -131,7 +192,9 @@ namespace GymeSaas.Api.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("TenantId");
+                    b.HasIndex("GymId");
+
+                    b.HasIndex("TenantId", "Schedule");
 
                     b.ToTable("Class", (string)null);
 
@@ -152,6 +215,10 @@ namespace GymeSaas.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("endDate");
 
+                    b.Property<DateTime?>("FrozenUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("frozenUntil");
+
                     b.Property<bool>("IsActive")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -169,6 +236,13 @@ namespace GymeSaas.Api.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("startDate");
 
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("ACTIVE")
+                        .HasColumnName("status");
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text")
@@ -176,9 +250,91 @@ namespace GymeSaas.Api.Data.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EndDate");
+
                     b.HasIndex("UserId");
 
                     b.ToTable("Membership", (string)null);
+                });
+
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.Payment", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountXof")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amountXof");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("createdAt");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("XOF")
+                        .HasColumnName("currency");
+
+                    b.Property<int>("DurationMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("durationMonths");
+
+                    b.Property<string>("MembershipId")
+                        .HasColumnType("text")
+                        .HasColumnName("membershipId");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("phoneNumber");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("CASH")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("RecordedByUserId")
+                        .HasColumnType("text")
+                        .HasColumnName("recordedByUserId");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("PAID")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tenantId");
+
+                    b.Property<string>("TransactionRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("transactionRef");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("userId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TransactionRef")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("TenantId", "CreatedAt");
+
+                    b.ToTable("Payment", (string)null);
                 });
 
             modelBuilder.Entity("GymeSaas.Api.Domain.Entities.Tenant", b =>
@@ -229,6 +385,10 @@ namespace GymeSaas.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("password");
 
+                    b.Property<string>("Phone")
+                        .HasColumnType("text")
+                        .HasColumnName("phone");
+
                     b.Property<string>("Role")
                         .IsRequired()
                         .ValueGeneratedOnAdd()
@@ -250,6 +410,8 @@ namespace GymeSaas.Api.Data.Migrations
                     b.HasIndex("Email")
                         .IsUnique();
 
+                    b.HasIndex("StripeCustomerId");
+
                     b.HasIndex("TenantId");
 
                     b.ToTable("User", (string)null);
@@ -260,16 +422,27 @@ namespace GymeSaas.Api.Data.Migrations
                     b.HasOne("GymeSaas.Api.Domain.Entities.GymClass", "Class")
                         .WithMany("Bookings")
                         .HasForeignKey("ClassId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("GymeSaas.Api.Domain.Entities.User", "User")
                         .WithMany("Bookings")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Class");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.CheckIn", b =>
+                {
+                    b.HasOne("GymeSaas.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("User");
                 });
@@ -287,11 +460,18 @@ namespace GymeSaas.Api.Data.Migrations
 
             modelBuilder.Entity("GymeSaas.Api.Domain.Entities.GymClass", b =>
                 {
+                    b.HasOne("GymeSaas.Api.Domain.Entities.Gym", "Gym")
+                        .WithMany()
+                        .HasForeignKey("GymId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("GymeSaas.Api.Domain.Entities.Tenant", "Tenant")
                         .WithMany("Classes")
                         .HasForeignKey("TenantId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Gym");
 
                     b.Navigation("Tenant");
                 });
@@ -300,6 +480,17 @@ namespace GymeSaas.Api.Data.Migrations
                 {
                     b.HasOne("GymeSaas.Api.Domain.Entities.User", "User")
                         .WithMany("Memberships")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.Payment", b =>
+                {
+                    b.HasOne("GymeSaas.Api.Domain.Entities.User", "User")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();

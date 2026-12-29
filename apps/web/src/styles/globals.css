@@ -1,12 +1,10 @@
-/* globals.css – Tailwind CSS v4 + Leaflet + Global base styles */
+/* globals.css – LegitFit-inspired Daylight Gym SaaS Design System + Tailwind CSS v4 + Leaflet */
 
-/* Import world-class modern fonts */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 @import "tailwindcss";
 @import "leaflet/dist/leaflet.css";
 
-/* CSS reset (layered so Tailwind v4 utility classes take precedence) */
 @layer base {
   *, *::before, *::after {
     box-sizing: border-box;
@@ -17,15 +15,27 @@
 
 html {
   scroll-behavior: smooth;
+  color-scheme: light;
 }
 
 html, body {
   height: 100%;
-  font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
   background-color: var(--color-bg);
   color: var(--color-text);
+  caret-color: var(--color-primary);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background-color: rgba(233, 30, 120, 0.16);
+  color: #052026;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
 }
 
 #__next {
@@ -34,9 +44,23 @@ html, body {
   flex-direction: column;
 }
 
+h1, h2, h3, h4, .font-display {
+  font-family: 'Manrope', sans-serif;
+  letter-spacing: -0.03em;
+}
+
+.font-mono {
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 a {
   color: inherit;
   text-decoration: none;
+  text-underline-offset: 4px;
 }
 
 button, input, select, textarea {
@@ -44,153 +68,84 @@ button, input, select, textarea {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   PREMIUM SAAS DESIGN SYSTEM UTILITIES
+   LEGITFIT-INSPIRED DAYLIGHT SURFACES & PILL CONTROLS
    ═══════════════════════════════════════════════════════════ */
 
-/* Gradient text */
-.gradient-text-light {
-  background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 50%, #94a3b8 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.surface-panel {
+  background: #FFFFFF;
+  border: 1px solid #E4E9EC;
+  box-shadow: 0 20px 50px -15px rgba(5, 32, 38, 0.1);
 }
 
-.gradient-text-electric {
-  background: linear-gradient(135deg, #38bdf8 0%, #6366f1 50%, #a855f7 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+.surface-card {
+  background: #FFFFFF;
+  border: 1px solid #E4E9EC;
+  border-radius: 20px;
+  transition: border-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
-.gradient-text-emerald {
-  background: linear-gradient(135deg, #34d399 0%, #10b981 50%, #059669 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-/* Glassmorphism Cards */
-.glass-panel {
-  background: rgba(15, 23, 42, 0.75);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-}
-
-.glass-card {
-  background: rgba(30, 41, 59, 0.5);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-card:hover {
-  background: rgba(30, 41, 59, 0.75);
-  border-color: rgba(99, 102, 241, 0.4);
-  transform: translateY(-4px);
-  box-shadow: 0 20px 35px -10px rgba(99, 102, 241, 0.15), 0 1px 0 rgba(255, 255, 255, 0.15) inset;
-}
-
-/* Glowing buttons */
-.btn-primary-glow {
-  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 50%, #3b82f6 100%);
-  color: #ffffff;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 0 25px rgba(99, 102, 241, 0.45), 0 4px 10px rgba(0, 0, 0, 0.3);
-  transition: all 0.25s ease;
-  position: relative;
-  overflow: hidden;
-}
-
-.btn-primary-glow:hover {
+.surface-card:hover {
+  border-color: #CBD5DC;
   transform: translateY(-2px);
-  box-shadow: 0 0 35px rgba(99, 102, 241, 0.7), 0 8px 20px rgba(0, 0, 0, 0.4);
-  filter: brightness(1.1);
+  box-shadow: 0 16px 36px -12px rgba(5, 32, 38, 0.1);
 }
 
-.btn-secondary-glass {
-  background: rgba(255, 255, 255, 0.05);
-  color: #f1f5f9;
-  font-weight: 600;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(10px);
-  transition: all 0.25s ease;
-}
-
-.btn-secondary-glass:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
-/* Pulsing status pill */
-.live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.35rem 0.85rem;
+/* Signature Full-Pill Primary CTA (LegitFit Magenta) */
+.btn-legit-primary {
+  background: #E91E78;
+  color: #FFFFFF;
+  font-weight: 700;
   border-radius: 9999px;
-  background: rgba(16, 185, 129, 0.1);
-  border: 1px solid rgba(16, 185, 129, 0.25);
-  color: #34d399;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  border: 1px solid transparent;
+  box-shadow: 0 8px 20px -6px rgba(233, 30, 120, 0.42);
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
 }
 
-.live-dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background-color: #10b981;
-  box-shadow: 0 0 10px #10b981;
-  animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+.btn-legit-primary:hover {
+  background: #D11468;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px -6px rgba(233, 30, 120, 0.5);
 }
 
-@keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
+.btn-legit-secondary {
+  background: #FFFFFF;
+  color: #052026;
+  font-weight: 700;
+  border-radius: 9999px;
+  border: 1px solid #D5DEE3;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
 }
 
-/* Subtle background glow effect */
-.bg-glow-radial {
-  background: 
-    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.18) 0%, transparent 60%),
-    radial-gradient(circle at 10% 40%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
-    radial-gradient(circle at 90% 70%, rgba(168, 85, 247, 0.14) 0%, transparent 50%),
-    #090d16;
+.btn-legit-secondary:hover {
+  background: #F6F8F9;
+  border-color: #052026;
+  transform: translateY(-1px);
 }
 
-/* Custom range slider for ROI calculator */
+/* Range slider (ROI simulator) */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
   height: 8px;
-  border-radius: 5px;
-  background: #334155;
+  border-radius: 9999px;
+  background: #E4E9EC;
   outline: none;
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: #6366f1;
+  background: #E91E78;
   cursor: pointer;
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
-  border: 2px solid #ffffff;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 12px rgba(233, 30, 120, 0.4);
   transition: transform 0.15s ease;
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
-  transform: scale(1.15);
+  transform: scale(1.1);
 }
-

@@ -81,16 +81,17 @@ function MyApp({ Component, pageProps }: any) {
     <AuthContext.Provider value={{ user, loading, setUser, logout }}>
       <Component {...pageProps} />
       <Toaster 
-        theme="dark" 
+        theme="light" 
         position="top-right" 
         toastOptions={{
           style: {
-            background: '#111827',
-            border: '1px solid rgba(255, 255, 255, 0.12)',
-            color: '#F9FAFB',
-            fontFamily: "'Plus Jakarta Sans', sans-serif",
+            background: '#FFFFFF',
+            border: '1px solid #E4E9EC',
+            color: '#052026',
+            fontFamily: "'Manrope', sans-serif",
             fontSize: '0.875rem',
-            borderRadius: '12px',
+            borderRadius: '14px',
+            boxShadow: '0 12px 32px rgba(5, 32, 38, 0.12)',
           }
         }} 
       />

@@ -1,4 +1,4 @@
-import { useContext, useState } from 'react';
+﻿import { useContext, useState } from 'react';
 import Head from 'next/head';
 import { 
   Settings as SettingsIcon, 
@@ -89,11 +89,11 @@ export default function Settings() {
               width: '36px',
               height: '36px',
               borderRadius: '10px',
-              background: 'rgba(99, 102, 241, 0.15)',
+              background: '#FDF2F7',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              color: '#818cf8',
+              color: '#E91E78',
             }}>
               <SettingsIcon size={20} />
             </div>
@@ -112,8 +112,8 @@ export default function Settings() {
             {/* Sidebar Tabs */}
             <div 
               style={{ 
-                background: 'rgba(15, 23, 42, 0.65)', 
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#FFFFFF', 
+                border: '1px solid #E4E9EC',
                 borderRadius: '16px',
                 padding: '0.75rem', 
                 display: 'flex', 
@@ -124,9 +124,9 @@ export default function Settings() {
               <button
                 type="button"
                 style={{ 
-                  background: activeTab === 'profile' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                  color: activeTab === 'profile' ? '#ffffff' : '#94a3b8',
-                  border: activeTab === 'profile' ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid transparent',
+                  background: activeTab === 'profile' ? '#FDF2F7' : 'transparent',
+                  color: activeTab === 'profile' ? '#ffffff' : '#4B5E64',
+                  border: activeTab === 'profile' ? '1px solid #FDF2F7' : '1px solid transparent',
                   borderRadius: '10px',
                   padding: '0.65rem 0.85rem',
                   display: 'flex',
@@ -140,16 +140,16 @@ export default function Settings() {
                 }}
                 onClick={() => setActiveTab('profile')}
               >
-                <User size={16} color={activeTab === 'profile' ? '#818cf8' : '#94a3b8'} />
+                <User size={16} color={activeTab === 'profile' ? '#E91E78' : '#4B5E64'} />
                 <span>Profil & Identité</span>
               </button>
 
               <button
                 type="button"
                 style={{ 
-                  background: activeTab === 'password' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
-                  color: activeTab === 'password' ? '#ffffff' : '#94a3b8',
-                  border: activeTab === 'password' ? '1px solid rgba(99, 102, 241, 0.3)' : '1px solid transparent',
+                  background: activeTab === 'password' ? '#FDF2F7' : 'transparent',
+                  color: activeTab === 'password' ? '#ffffff' : '#4B5E64',
+                  border: activeTab === 'password' ? '1px solid #FDF2F7' : '1px solid transparent',
                   borderRadius: '10px',
                   padding: '0.65rem 0.85rem',
                   display: 'flex',
@@ -163,7 +163,7 @@ export default function Settings() {
                 }}
                 onClick={() => setActiveTab('password')}
               >
-                <Lock size={16} color={activeTab === 'password' ? '#818cf8' : '#94a3b8'} />
+                <Lock size={16} color={activeTab === 'password' ? '#E91E78' : '#4B5E64'} />
                 <span>Sécurité du compte</span>
               </button>
             </div>
@@ -171,8 +171,8 @@ export default function Settings() {
             {/* Tab Content */}
             <div 
               style={{ 
-                background: 'rgba(15, 23, 42, 0.65)', 
-                border: '1px solid rgba(255, 255, 255, 0.08)',
+                background: '#FFFFFF', 
+                border: '1px solid #E4E9EC',
                 borderRadius: '18px',
                 padding: '2rem', 
                 boxShadow: '0 8px 30px rgba(0, 0, 0, 0.3)' 
@@ -181,10 +181,10 @@ export default function Settings() {
               
               {activeTab === 'profile' && (
                 <form onSubmit={handleProfileSubmit}>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.35rem' }}>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#052026', marginBottom: '0.35rem' }}>
                     Informations personnelles
                   </h2>
-                  <p style={{ fontSize: '0.825rem', color: '#94a3b8', marginBottom: '1.75rem' }}>
+                  <p style={{ fontSize: '0.825rem', color: '#4B5E64', marginBottom: '1.75rem' }}>
                     Ces informations sont utilisées pour vos notifications et reçus d'adhésion.
                   </p>
 
@@ -231,7 +231,7 @@ export default function Settings() {
                         disabled={profileLoading}
                         className="btn"
                         style={{
-                          background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                          background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
                           padding: '0.65rem 1.4rem',
                         }}
                       >
@@ -244,10 +244,10 @@ export default function Settings() {
 
               {activeTab === 'password' && (
                 <form onSubmit={handlePasswordSubmit}>
-                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#f8fafc', marginBottom: '0.35rem' }}>
+                  <h2 style={{ fontSize: '1.15rem', fontWeight: 700, color: '#052026', marginBottom: '0.35rem' }}>
                     Modifier votre mot de passe
                   </h2>
-                  <p style={{ fontSize: '0.825rem', color: '#94a3b8', marginBottom: '1.75rem' }}>
+                  <p style={{ fontSize: '0.825rem', color: '#4B5E64', marginBottom: '1.75rem' }}>
                     Utilisez un mot de passe robuste combinant minuscules, majuscules et chiffres.
                   </p>
 
@@ -290,7 +290,7 @@ export default function Settings() {
                         disabled={passLoading}
                         className="btn"
                         style={{
-                          background: 'linear-gradient(135deg, #4f46e5 0%, #6366f1 100%)',
+                          background: 'linear-gradient(135deg, #E91E78 0%, #E91E78 100%)',
                           padding: '0.65rem 1.4rem',
                         }}
                       >

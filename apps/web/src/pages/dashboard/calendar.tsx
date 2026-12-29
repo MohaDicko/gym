@@ -1,4 +1,4 @@
-import { useEffect, useState, useContext } from 'react';
+﻿import { useEffect, useState, useContext } from 'react';
 import Head from 'next/head';
 import Header from '../../components/Header';
 import Footer from '../../components/Footer';
@@ -128,7 +128,7 @@ export default function CalendarPage() {
                 .rbc-toolbar button { color: var(--color-text); border: 1px solid var(--color-border); border-radius: 4px; background: var(--color-surface-2); }
                 .rbc-toolbar button:hover, .rbc-toolbar button:active, .rbc-toolbar button.rbc-active { background: var(--color-primary) !important; color: #fff !important; border-color: var(--color-primary) !important; box-shadow: none !important; }
                 .rbc-timeslot-group { border-bottom: 1px solid var(--color-border) !important; }
-                .rbc-day-slot .rbc-time-slot { border-top: 1px solid rgba(255,255,255,0.05) !important; }
+                .rbc-day-slot .rbc-time-slot { border-top: 1px solid #E4E9EC !important; }
                 .rbc-time-content > * + * > * { border-left: 1px solid var(--color-border) !important; }
                 .rbc-time-header-content { border-left: 1px solid var(--color-border) !important; }
               `}</style>

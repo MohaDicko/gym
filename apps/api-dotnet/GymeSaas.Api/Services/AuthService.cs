@@ -11,12 +11,14 @@ public class AuthService
     private readonly AppDbContext _db;
     private readonly IJwtTokenService _jwt;
     private readonly IMailService _mail;
+    private readonly IServiceScopeFactory? _scopeFactory;
 
-    public AuthService(AppDbContext db, IJwtTokenService jwt, IMailService mail)
+    public AuthService(AppDbContext db, IJwtTokenService jwt, IMailService mail, IServiceScopeFactory? scopeFactory = null)
     {
         _db = db;
         _jwt = jwt;
         _mail = mail;
+        _scopeFactory = scopeFactory;
     }
 
     public async Task<AuthResponse> LoginAsync(LoginDto dto)
@@ -52,6 +54,7 @@ public class AuthService
             Password = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
             FirstName = dto.FirstName,
             LastName = dto.LastName,
+            Phone = dto.Phone,
             Role = "ADMIN",
             TenantId = tenant.Id,
             CreatedAt = DateTime.UtcNow,
@@ -86,6 +89,7 @@ public class AuthService
                 role = u.Role,
                 firstName = u.FirstName,
                 lastName = u.LastName,
+                phone = u.Phone,
                 createdAt = u.CreatedAt,
             })
             .ToListAsync();
@@ -98,6 +102,7 @@ public class AuthService
 
         if (dto.FirstName is not null) user.FirstName = dto.FirstName;
         if (dto.LastName is not null) user.LastName = dto.LastName;
+        if (dto.Phone is not null) user.Phone = dto.Phone;
         if (dto.Email is not null && dto.Email != user.Email)
         {
             var emailTaken = await _db.Users.AnyAsync(u => u.Email == dto.Email && u.Id != userId);
@@ -138,6 +143,7 @@ public class AuthService
             Password = BCrypt.Net.BCrypt.HashPassword(dto.Password, 10),
             FirstName = dto.FirstName,
             LastName = dto.LastName,
+            Phone = dto.Phone,
             Role = string.IsNullOrWhiteSpace(dto.Role) ? "MEMBER" : dto.Role,
             TenantId = tenantId,
             CreatedAt = DateTime.UtcNow,
@@ -146,8 +152,22 @@ public class AuthService
         _db.Users.Add(user);
         await _db.SaveChangesAsync();
 
-        // Fire-and-forget non-blocking welcome email
-        _ = Task.Run(() => _mail.SendWelcomeEmailAsync(user.Email, user.FirstName));
+        // Safe background email using an isolated DI scope (never captures disposed scoped services)
+        if (_scopeFactory is not null)
+        {
+            var emailToSend = user.Email;
+            var nameToSend = user.FirstName;
+            _ = Task.Run(async () =>
+            {
+                using var scope = _scopeFactory.CreateScope();
+                var scopedMail = scope.ServiceProvider.GetRequiredService<IMailService>();
+                await scopedMail.SendWelcomeEmailAsync(emailToSend, nameToSend);
+            });
+        }
+        else
+        {
+            await _mail.SendWelcomeEmailAsync(user.Email, user.FirstName);
+        }
 
         return user;
     }
@@ -155,7 +175,7 @@ public class AuthService
     public async Task ForgotPasswordAsync(string email)
     {
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Email == email);
-        if (user is null) return; // Do not reveal whether email exists
+        if (user is null) return;
 
         var resetToken = _jwt.GeneratePasswordResetToken(user);
         await _mail.SendPasswordResetEmailAsync(user.Email, resetToken);
@@ -166,17 +186,24 @@ public class AuthService
         var principal = _jwt.ValidateToken(token)
             ?? throw ApiException.BadRequest("Token invalide ou expiré");
 
-        var tokenType = principal.FindFirst("type")?.Value;
-        if (tokenType != "reset")
+        if (principal.FindFirst("type")?.Value != "reset")
         {
             throw ApiException.BadRequest("Token invalide");
         }
 
         var userId = principal.FindFirst("sub")?.Value
             ?? throw ApiException.BadRequest("Token invalide");
+        var tokenFingerprint = principal.FindFirst("pfp")?.Value;
 
         var user = await _db.Users.FirstOrDefaultAsync(u => u.Id == userId)
             ?? throw ApiException.NotFound("Utilisateur introuvable");
+
+        // Enforce single-use reset token: fingerprint must still match current password hash
+        var currentFingerprint = _jwt.ComputePasswordFingerprint(user.Password);
+        if (string.IsNullOrEmpty(tokenFingerprint) || tokenFingerprint != currentFingerprint)
+        {
+            throw ApiException.BadRequest("Ce lien de réinitialisation a déjà été utilisé ou est expiré");
+        }
 
         user.Password = BCrypt.Net.BCrypt.HashPassword(newPassword, 10);
         await _db.SaveChangesAsync();
