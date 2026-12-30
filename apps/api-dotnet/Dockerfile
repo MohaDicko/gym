@@ -16,6 +16,9 @@ WORKDIR /app
 ENV ASPNETCORE_URLS=http://+:3001
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV PORT=3001
+# Optimisation RAM pour VPS mutualisé (10 SaaS sur 8 Go RAM)
+ENV DOTNET_gcServer=0
+ENV DOTNET_GCHeapHardLimit=0x10000000
 
 COPY --from=build /app/publish .
 

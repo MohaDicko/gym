@@ -1,0 +1,84 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# GymeFit — Déploiement léger pour VPS OVH mutualisé (10 SaaS sur 8 Go RAM)
+# Utilise 1 Caddy partagé (réseau proxy_net) + 1 PostgreSQL partagé (db_net)
+# Consommation totale GymeFit : ~200–280 Mo RAM (plafonnée à 556 Mo max)
+#
+# Prérequis une seule fois sur le VPS :
+#   docker network create proxy_net
+#   docker network create db_net
+# Déploiement sans build sur le VPS :
+#   docker compose -f docker-compose.multi-saas.yml pull
+#   docker compose -f docker-compose.multi-saas.yml up -d
+# ═══════════════════════════════════════════════════════════════════════════
+services:
+  gyme-api:
+    image: ghcr.io/mohadicko/gym-api:latest
+    container_name: gyme-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      PORT: 3001
+      DOTNET_gcServer: "0"
+      DOTNET_GCHeapHardLimit: "0x10000000"
+      AUTO_MIGRATE: "true"
+      ENABLE_SWAGGER: "false"
+      # Pointé vers votre PostgreSQL partagé sur le réseau db_net (base dédiée gyme_db)
+      DATABASE_URL: ${DATABASE_URL:?DATABASE_URL obligatoire (ex: postgresql://gyme_user:PASS@shared-postgres:5432/gyme_db)}
+      JWT_SECRET: ${JWT_SECRET:?JWT_SECRET (>=32 caracteres) obligatoire}
+      FRONTEND_URL: https://${DOMAIN_WEB:-app.gymefit.ml}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3001/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+    networks:
+      - proxy_net
+      - db_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  gyme-web:
+    image: ghcr.io/mohadicko/gym-web:latest
+    container_name: gyme-web
+    restart: unless-stopped
+    depends_on:
+      gyme-api:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: "--max-old-space-size=256"
+      NEXT_PUBLIC_API_URL: https://${DOMAIN_API:-api.gymefit.ml}
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000 || exit 1"]
+      interval: 25s
+      timeout: 5s
+      retries: 3
+    deploy:
+      resources:
+        limits:
+          memory: 300M
+    networks:
+      - proxy_net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  proxy_net:
+    external: true
+  db_net:
+    external: true
