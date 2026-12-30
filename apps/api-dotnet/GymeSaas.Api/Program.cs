@@ -40,6 +40,7 @@ builder.Services.AddScoped<BookingsService>();
 builder.Services.AddScoped<MembershipsService>();
 builder.Services.AddScoped<PaymentsService>();
 builder.Services.AddScoped<CheckInsService>();
+builder.Services.AddScoped<SuperAdminService>();
 
 // ── Authentication (Fail-fast JWT_SECRET in Production + HttpOnly Cookie) ────
 var jwtSecret = JwtTokenService.ResolveJwtSecret(builder.Configuration, requireStrongInProduction: true);
@@ -209,6 +210,41 @@ if (string.Equals(builder.Configuration["AUTO_MIGRATE"], "true", StringCompariso
         {
             logger.LogWarning(ex, "Database not ready yet, retrying in 3s...");
             await Task.Delay(TimeSpan.FromSeconds(3));
+        }
+    }
+
+    // Bootstrap optionnel du compte SUPER_ADMIN via variables d'environnement (.env)
+    var superAdminEmail = builder.Configuration["SUPER_ADMIN_EMAIL"];
+    var superAdminPassword = builder.Configuration["SUPER_ADMIN_PASSWORD"];
+    if (!string.IsNullOrWhiteSpace(superAdminEmail) && !string.IsNullOrWhiteSpace(superAdminPassword))
+    {
+        var exists = await db.Users.AnyAsync(u => u.Email == superAdminEmail);
+        if (!exists)
+        {
+            var platformTenant = new GymeSaas.Api.Domain.Entities.Tenant
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = "GymeFit Platform HQ",
+                SaasPlan = "RESEAU",
+                SaasStatus = "ACTIVE",
+                MonthlyFeeXof = 0,
+                CreatedAt = DateTime.UtcNow,
+            };
+            var superAdmin = new GymeSaas.Api.Domain.Entities.User
+            {
+                Id = Guid.NewGuid().ToString(),
+                Email = superAdminEmail,
+                Password = BCrypt.Net.BCrypt.HashPassword(superAdminPassword, 10),
+                FirstName = "Super",
+                LastName = "Admin",
+                Role = "SUPER_ADMIN",
+                TenantId = platformTenant.Id,
+                CreatedAt = DateTime.UtcNow,
+            };
+            db.Tenants.Add(platformTenant);
+            db.Users.Add(superAdmin);
+            await db.SaveChangesAsync();
+            logger.LogInformation("SUPER_ADMIN account bootstrapped for {Email}.", superAdminEmail);
         }
     }
 }

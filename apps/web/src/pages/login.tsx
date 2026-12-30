@@ -46,7 +46,7 @@ export default function Login() {
       toast.success('Connexion réussie', {
         description: `Ravi de vous revoir, ${data.user.firstName || data.user.email} !`,
       });
-      router.replace('/dashboard');
+      router.replace(data.user.role === 'SUPER_ADMIN' ? '/super-admin' : '/dashboard');
     } catch (err: any) {
       const msg = err.message || 'Identifiants incorrects ou compte introuvable.';
       setError(msg);

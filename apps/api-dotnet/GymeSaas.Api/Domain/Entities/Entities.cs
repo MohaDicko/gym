@@ -6,6 +6,14 @@ public class Tenant
 {
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string Name { get; set; } = string.Empty;
+    public string? City { get; set; }
+    public string? ContactPhone { get; set; }
+    public string SaasPlan { get; set; } = "PRO";          // STARTER | PRO | RESEAU
+    public string SaasStatus { get; set; } = "TRIAL";      // TRIAL | ACTIVE | OVERDUE | SUSPENDED
+    public long MonthlyFeeXof { get; set; } = 30000;
+    public DateTime? TrialEndsAt { get; set; }
+    public DateTime? SubscriptionEndDate { get; set; }
+    public DateTime? LastPaymentAt { get; set; }
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     [JsonIgnore]
@@ -14,6 +22,8 @@ public class Tenant
     public ICollection<Gym> Gyms { get; set; } = new List<Gym>();
     [JsonIgnore]
     public ICollection<GymClass> Classes { get; set; } = new List<GymClass>();
+    [JsonIgnore]
+    public ICollection<TenantSubscriptionPayment> SubscriptionPayments { get; set; } = new List<TenantSubscriptionPayment>();
 }
 
 public class User
@@ -132,4 +142,26 @@ public class CheckIn
     public DateTime ScannedAt { get; set; } = DateTime.UtcNow;
 
     public User? User { get; set; }
+}
+
+/// <summary>
+/// Paiement d'abonnement SaaS effectué par une salle cliente (Tenant) envers le propriétaire de la plateforme (Super Admin).
+/// </summary>
+public class TenantSubscriptionPayment
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString();
+    public string TenantId { get; set; } = string.Empty;
+    public string? RecordedByUserId { get; set; }
+    public string SaasPlan { get; set; } = "PRO";
+    public long AmountXof { get; set; }
+    public string Currency { get; set; } = "XOF";
+    public string Provider { get; set; } = "ORANGE_MONEY"; // ORANGE_MONEY | WAVE | MOOV_MONEY | SAMA_MONEY | CASH | BANK_TRANSFER
+    public string? PhoneNumber { get; set; }
+    public string TransactionRef { get; set; } = string.Empty;
+    public int DurationMonths { get; set; } = 1;
+    public string Status { get; set; } = "PAID"; // PAID | PENDING_REVIEW | REJECTED
+    public string? Notes { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+
+    public Tenant? Tenant { get; set; }
 }

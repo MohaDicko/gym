@@ -40,11 +40,18 @@ public class AuthService
             throw ApiException.Conflict("Cet email est déjà utilisé");
         }
 
+        var now = DateTime.UtcNow;
         var tenant = new Tenant
         {
             Id = Guid.NewGuid().ToString(),
             Name = dto.GymName,
-            CreatedAt = DateTime.UtcNow,
+            ContactPhone = dto.Phone,
+            SaasPlan = "PRO",
+            SaasStatus = "TRIAL",
+            MonthlyFeeXof = 30000,
+            TrialEndsAt = now.AddDays(14),
+            SubscriptionEndDate = now.AddDays(14),
+            CreatedAt = now,
         };
 
         var user = new User

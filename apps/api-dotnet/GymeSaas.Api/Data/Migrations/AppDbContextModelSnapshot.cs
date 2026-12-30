@@ -343,18 +343,144 @@ namespace GymeSaas.Api.Data.Migrations
                         .HasColumnType("text")
                         .HasColumnName("id");
 
+                    b.Property<string>("City")
+                        .HasColumnType("text")
+                        .HasColumnName("city");
+
+                    b.Property<string>("ContactPhone")
+                        .HasColumnType("text")
+                        .HasColumnName("contactPhone");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("createdAt");
+
+                    b.Property<DateTime?>("LastPaymentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lastPaymentAt");
+
+                    b.Property<long>("MonthlyFeeXof")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(30000L)
+                        .HasColumnName("monthlyFeeXof");
 
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("name");
 
+                    b.Property<string>("SaasPlan")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("PRO")
+                        .HasColumnName("saasPlan");
+
+                    b.Property<string>("SaasStatus")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("TRIAL")
+                        .HasColumnName("saasStatus");
+
+                    b.Property<DateTime?>("SubscriptionEndDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("subscriptionEndDate");
+
+                    b.Property<DateTime?>("TrialEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("trialEndsAt");
+
                     b.HasKey("Id");
 
+                    b.HasIndex("SaasStatus");
+
+                    b.HasIndex("SubscriptionEndDate");
+
                     b.ToTable("Tenant", (string)null);
+                });
+
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.TenantSubscriptionPayment", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountXof")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amountXof");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("createdAt");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("XOF")
+                        .HasColumnName("currency");
+
+                    b.Property<int>("DurationMonths")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(1)
+                        .HasColumnName("durationMonths");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<string>("PhoneNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("phoneNumber");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("ORANGE_MONEY")
+                        .HasColumnName("provider");
+
+                    b.Property<string>("RecordedByUserId")
+                        .HasColumnType("text")
+                        .HasColumnName("recordedByUserId");
+
+                    b.Property<string>("SaasPlan")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("PRO")
+                        .HasColumnName("saasPlan");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("PAID")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TenantId")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("tenantId");
+
+                    b.Property<string>("TransactionRef")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("transactionRef");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TransactionRef")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "CreatedAt");
+
+                    b.ToTable("TenantSubscriptionPayment", (string)null);
                 });
 
             modelBuilder.Entity("GymeSaas.Api.Domain.Entities.User", b =>
@@ -498,6 +624,17 @@ namespace GymeSaas.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("GymeSaas.Api.Domain.Entities.TenantSubscriptionPayment", b =>
+                {
+                    b.HasOne("GymeSaas.Api.Domain.Entities.Tenant", "Tenant")
+                        .WithMany("SubscriptionPayments")
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("GymeSaas.Api.Domain.Entities.User", b =>
                 {
                     b.HasOne("GymeSaas.Api.Domain.Entities.Tenant", "Tenant")
@@ -519,6 +656,8 @@ namespace GymeSaas.Api.Data.Migrations
                     b.Navigation("Classes");
 
                     b.Navigation("Gyms");
+
+                    b.Navigation("SubscriptionPayments");
 
                     b.Navigation("Users");
                 });

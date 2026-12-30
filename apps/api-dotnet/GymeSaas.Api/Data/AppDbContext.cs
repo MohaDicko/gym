@@ -15,6 +15,7 @@ public class AppDbContext : DbContext
     public DbSet<Booking> Bookings => Set<Booking>();
     public DbSet<Payment> Payments => Set<Payment>();
     public DbSet<CheckIn> CheckIns => Set<CheckIn>();
+    public DbSet<TenantSubscriptionPayment> TenantSubscriptionPayments => Set<TenantSubscriptionPayment>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,8 +25,18 @@ public class AppDbContext : DbContext
         {
             entity.ToTable("Tenant");
             entity.HasKey(e => e.Id);
+            entity.HasIndex(e => e.SaasStatus);
+            entity.HasIndex(e => e.SubscriptionEndDate);
             entity.Property(e => e.Id).HasColumnName("id");
             entity.Property(e => e.Name).HasColumnName("name").IsRequired();
+            entity.Property(e => e.City).HasColumnName("city");
+            entity.Property(e => e.ContactPhone).HasColumnName("contactPhone");
+            entity.Property(e => e.SaasPlan).HasColumnName("saasPlan").HasDefaultValue("PRO").IsRequired();
+            entity.Property(e => e.SaasStatus).HasColumnName("saasStatus").HasDefaultValue("TRIAL").IsRequired();
+            entity.Property(e => e.MonthlyFeeXof).HasColumnName("monthlyFeeXof").HasDefaultValue(30000L);
+            entity.Property(e => e.TrialEndsAt).HasColumnName("trialEndsAt");
+            entity.Property(e => e.SubscriptionEndDate).HasColumnName("subscriptionEndDate");
+            entity.Property(e => e.LastPaymentAt).HasColumnName("lastPaymentAt");
             entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
         });
 
@@ -187,6 +198,33 @@ public class AppDbContext : DbContext
                   .WithMany()
                   .HasForeignKey(e => e.UserId)
                   .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TenantSubscriptionPayment>(entity =>
+        {
+            entity.ToTable("TenantSubscriptionPayment");
+            entity.HasKey(e => e.Id);
+            entity.HasIndex(e => new { e.TenantId, e.CreatedAt });
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.TransactionRef).IsUnique();
+            entity.Property(e => e.Id).HasColumnName("id");
+            entity.Property(e => e.TenantId).HasColumnName("tenantId").IsRequired();
+            entity.Property(e => e.RecordedByUserId).HasColumnName("recordedByUserId");
+            entity.Property(e => e.SaasPlan).HasColumnName("saasPlan").HasDefaultValue("PRO").IsRequired();
+            entity.Property(e => e.AmountXof).HasColumnName("amountXof");
+            entity.Property(e => e.Currency).HasColumnName("currency").HasDefaultValue("XOF").IsRequired();
+            entity.Property(e => e.Provider).HasColumnName("provider").HasDefaultValue("ORANGE_MONEY").IsRequired();
+            entity.Property(e => e.PhoneNumber).HasColumnName("phoneNumber");
+            entity.Property(e => e.TransactionRef).HasColumnName("transactionRef").IsRequired();
+            entity.Property(e => e.DurationMonths).HasColumnName("durationMonths").HasDefaultValue(1);
+            entity.Property(e => e.Status).HasColumnName("status").HasDefaultValue("PAID").IsRequired();
+            entity.Property(e => e.Notes).HasColumnName("notes");
+            entity.Property(e => e.CreatedAt).HasColumnName("createdAt");
+
+            entity.HasOne(e => e.Tenant)
+                  .WithMany(t => t.SubscriptionPayments)
+                  .HasForeignKey(e => e.TenantId)
+                  .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

@@ -17,16 +17,22 @@ import {
   Command,
   ArrowRight,
   X,
+  CreditCard,
+  ShieldCheck,
+  AlertTriangle,
 } from 'lucide-react';
 import { AuthContext } from '../pages/_app';
+import { api } from '../utils/api';
 
 const NAV_ITEMS = [
+  { href: '/super-admin', label: 'Super Admin', group: 'Plateforme', icon: ShieldCheck, roles: ['SUPER_ADMIN'] },
   { href: '/dashboard', label: 'Accueil', group: 'Tableau de bord', icon: LayoutDashboard, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
   { href: '/dashboard/calendar', label: 'Planning', group: 'Mon espace', icon: Calendar, roles: ['MEMBER'] },
   { href: '/dashboard/gyms', label: 'Mes Salles', group: 'Gestion', icon: Building2, roles: ['ADMIN', 'MANAGER'] },
   { href: '/dashboard/classes', label: 'Cours', group: 'Gestion', icon: Layers, roles: ['ADMIN', 'MANAGER'] },
   { href: '/dashboard/memberships', label: 'Membres & Paiements', group: 'Gestion', icon: Users, roles: ['ADMIN', 'MANAGER'] },
   { href: '/dashboard/bookings', label: 'Réservations', group: 'Gestion', icon: Ticket, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
+  { href: '/dashboard/billing', label: 'Mon Abonnement', group: 'Facturation SaaS', icon: CreditCard, roles: ['ADMIN', 'MANAGER'] },
 ];
 
 export default function Header() {
@@ -35,6 +41,30 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
   const [cmdQuery, setCmdQuery] = useState('');
+  const [billingAlert, setBillingAlert] = useState<{
+    effectiveStatus: string;
+    daysRemaining: number;
+    daysOverdue: number;
+    isOverdue: boolean;
+    isExpiringSoon: boolean;
+  } | null>(null);
+
+  // Rappel automatique de statut d'abonnement SaaS pour les gérants/admins de salle
+  useEffect(() => {
+    if (!user || (user.role !== 'ADMIN' && user.role !== 'MANAGER')) {
+      setBillingAlert(null);
+      return;
+    }
+    api<{ subscription: any }>('/billing/status')
+      .then((res) => {
+        if (res?.subscription && (res.subscription.isOverdue || res.subscription.isExpiringSoon)) {
+          setBillingAlert(res.subscription);
+        } else {
+          setBillingAlert(null);
+        }
+      })
+      .catch(() => {});
+  }, [user]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -187,6 +217,32 @@ export default function Header() {
           })}
         </div>
       </header>
+
+      {/* Bandeau de rappel automatique pour les gérants dont l'abonnement SaaS est en retard ou expire bientôt */}
+      {billingAlert && (
+        <div
+          className={`px-4 py-2.5 text-xs sm:text-sm font-semibold flex items-center justify-center gap-3 flex-wrap border-b ${
+            billingAlert.isOverdue
+              ? 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]'
+              : 'bg-[#FFFBEB] text-[#92400E] border-[#FDE68A]'
+          }`}
+        >
+          <span className="inline-flex items-center gap-1.5">
+            <AlertTriangle size={15} />
+            {billingAlert.effectiveStatus === 'SUSPENDED'
+              ? 'Votre compte salle est suspendu pour impayé.'
+              : billingAlert.isOverdue
+                ? `Votre abonnement GymeFit est en retard de ${billingAlert.daysOverdue} jour(s).`
+                : `Votre abonnement / essai GymeFit expire dans ${billingAlert.daysRemaining} jour(s).`}
+          </span>
+          <Link
+            href="/dashboard/billing"
+            className="px-3 py-1 rounded-full bg-[#E91E78] text-white text-xs font-bold hover:bg-[#D11468] transition-colors"
+          >
+            Régulariser maintenant →
+          </Link>
+        </div>
+      )}
 
       {/* ⌘K Quick Search Modal */}
       {cmdOpen && (

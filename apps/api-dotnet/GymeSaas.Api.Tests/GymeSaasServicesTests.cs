@@ -191,4 +191,53 @@ public class GymeSaasServicesTests
         Assert.True(granted.Granted);
         Assert.Equal(2, await db.CheckIns.CountAsync());
     }
+
+    [Fact]
+    public async Task SuperAdmin_OverdueDetectionAndPaymentApproval_ShouldWorkEndToEnd()
+    {
+        await using var db = CreateDbContext();
+        var jwt = CreateJwtService();
+        var mail = new FakeMailService();
+        var auth = new AuthService(db, jwt, mail);
+        var superAdmin = new SuperAdminService(db);
+
+        var gymOwner = await auth.RegisterAsync(new RegisterDto("patron@salle-bamako.ml", "Pass123!", "Oumar", "Koné", "Bamako Force"));
+
+        // Simulate expired subscription (5 days overdue)
+        await superAdmin.UpdateTenantStatusAsync(gymOwner.User.TenantId, new UpdateTenantSaasStatusDto(
+            SaasStatus: "ACTIVE",
+            SaasPlan: "PRO",
+            MonthlyFeeXof: 30000,
+            SubscriptionEndDate: DateTime.UtcNow.AddDays(-5)
+        ));
+
+        // 1. Gym Owner portal must detect OVERDUE status
+        var portalBefore = await superAdmin.GetTenantBillingPortalAsync(gymOwner.User.TenantId);
+        Assert.Equal("OVERDUE", portalBefore.Subscription.EffectiveStatus);
+        Assert.True(portalBefore.Subscription.IsOverdue);
+        Assert.True(portalBefore.Subscription.DaysOverdue >= 5);
+
+        // 2. Super Admin overview must flag 1 overdue tenant and 30 000 FCFA overdue
+        var overviewBefore = await superAdmin.GetOverviewAsync();
+        Assert.Equal(1, overviewBefore.OverdueTenants);
+        Assert.Equal(30000, overviewBefore.OverdueAmountXof);
+
+        // 3. Gym Owner declares an Orange Money payment
+        var declared = await superAdmin.DeclareTenantPaymentAsync(gymOwner.User.TenantId, gymOwner.User.Id, new DeclareTenantPaymentDto(
+            SaasPlan: "PRO",
+            Provider: "ORANGE_MONEY",
+            PhoneNumber: "+22376001122",
+            TransactionRef: "OM-SAAS-998877",
+            DurationMonths: 2
+        ));
+        Assert.Equal("PENDING_REVIEW", declared.Status);
+        Assert.Equal(60000, declared.AmountXof);
+
+        // 4. Super Admin approves -> Tenant becomes ACTIVE for 2 months
+        await superAdmin.ApproveDeclaredPaymentAsync(declared.Id, "super-admin-1");
+        var portalAfter = await superAdmin.GetTenantBillingPortalAsync(gymOwner.User.TenantId);
+        Assert.Equal("ACTIVE", portalAfter.Subscription.EffectiveStatus);
+        Assert.False(portalAfter.Subscription.IsOverdue);
+        Assert.True(portalAfter.Subscription.DaysRemaining >= 55);
+    }
 }

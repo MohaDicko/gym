@@ -151,3 +151,30 @@ public record ScanCheckInDto(
     [Required] string QrToken,
     string? GymId = null
 );
+
+// ─── Super Admin & Facturation SaaS B2B (Salles Clientes) ───────────────────
+
+public record RecordTenantSaasPaymentDto(
+    [Required, RegularExpression("^(STARTER|PRO|RESEAU)$", ErrorMessage = "Forfait SaaS invalide (STARTER, PRO ou RESEAU)")] string SaasPlan,
+    [Required, RegularExpression("^(ORANGE_MONEY|WAVE|MOOV_MONEY|SAMA_MONEY|CASH|BANK_TRANSFER)$", ErrorMessage = "Moyen de paiement invalide")] string Provider,
+    [MaxLength(30)] string? PhoneNumber,
+    [MaxLength(100)] string? TransactionRef,
+    [Range(1, 24)] int DurationMonths = 1,
+    [MaxLength(300)] string? Notes = null
+);
+
+public record UpdateTenantSaasStatusDto(
+    [RegularExpression("^(TRIAL|ACTIVE|OVERDUE|SUSPENDED)$", ErrorMessage = "Statut invalide")] string? SaasStatus,
+    [RegularExpression("^(STARTER|PRO|RESEAU)$", ErrorMessage = "Forfait invalide")] string? SaasPlan,
+    [Range(0, 10000000)] long? MonthlyFeeXof = null,
+    DateTime? SubscriptionEndDate = null
+);
+
+public record DeclareTenantPaymentDto(
+    [Required, RegularExpression("^(STARTER|PRO|RESEAU)$")] string SaasPlan,
+    [Required, RegularExpression("^(ORANGE_MONEY|WAVE|MOOV_MONEY|SAMA_MONEY|CASH|BANK_TRANSFER)$")] string Provider,
+    [MaxLength(30)] string? PhoneNumber,
+    [Required, MinLength(3), MaxLength(100)] string TransactionRef,
+    [Range(1, 24)] int DurationMonths = 1,
+    [MaxLength(300)] string? Notes = null
+);
